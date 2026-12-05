@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Accomplishments</title>
+<meta name="description" content="Your accomplishments on a timeline, each with its video.">
+<meta name="theme-color" content="#1A1B2E">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Fonts are stored with the app (SIL Open Font License, see the fonts folder) */
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-display:swap;font-weight:400 900;src:url(fonts/schibsted-grotesk.woff2) format('woff2')}
+@font-face{font-family:'Martian Mono';font-style:normal;font-display:swap;font-weight:100 800;font-stretch:75% 112.5%;src:url(fonts/martian-mono.woff2) format('woff2')}
+:root{
+  --ink:#1A1B2E; --booth:#25273F; --booth-2:#30334F; --film:#1E1814;
+  --paper:#ECE6DA; --dim:#A6A4BB; --faint:#75738C;
+  --edge:#F0A43C; --edge-hi:#F7B962; --edge-soft:rgba(240,164,60,.15); --edge-ink:#2B1B04;
+  --line:rgba(236,230,218,.12); --line-2:rgba(236,230,218,.24);
+  --danger:#FF9585;
+  --ui:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --code:'Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --gut:clamp(16px,4vw,40px);
+  --fw:200px; /* frame width: a multiple of the 20px sprocket pitch so holes line up */
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--ui);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;display:flex;flex-direction:column}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--edge);outline-offset:2px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg{width:18px;height:18px;flex:none}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line-2);background:transparent;font-weight:600;font-size:15px;white-space:nowrap}
+.btn:hover{background:rgba(236,230,218,.06)}
+.btn.pri{background:var(--edge);color:var(--edge-ink);border-color:transparent}
+.btn.pri:hover{background:var(--edge-hi)}
+.btn.icon{width:40px;padding:0}
+.btn.quiet{border-color:transparent}
+.btn[aria-busy=true]{opacity:.7;pointer-events:none}
+.btn .sm{display:none}
+
+/* Header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px var(--gut)}
+.brand{margin:0;font-size:18px;font-weight:750;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.brand img{width:28px;height:28px}
+.top-actions{display:flex;gap:8px;align-items:center}
+
+/* Stage: the big player and what's playing */
+.stage{display:flex;flex-direction:column;align-items:center;padding:0 var(--gut)}
+.screen-wrap,.now{width:min(100%,1180px,max(360px,calc((100dvh - 450px) * 1.7778)))}
+.screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.screen video,.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}
+.screen .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
+.bigplay{position:absolute;inset:0;margin:auto;width:78px;height:78px;border-radius:50%;background:var(--edge);color:var(--edge-ink);border:0;display:grid;place-items:center;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.bigplay:hover{background:var(--edge-hi)}
+.bigplay svg{width:30px;height:30px;margin-left:4px}
+.screen-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:24px;color:var(--dim);background:rgba(10,10,20,.55)}
+.screen-msg h2{margin:0;color:var(--paper);font-size:clamp(20px,2.6vw,28px);font-weight:750;letter-spacing:-.015em;line-height:1.2}
+.screen-msg p{margin:0 0 6px;max-width:46ch;font-size:15px}
+.screen-msg a{color:var(--edge)}
+.screen.empty{background:transparent;border:1.5px dashed var(--line-2)}
+.screen.empty .screen-msg{background:transparent}
+
+.now{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:14px 0 6px}
+.now-text{flex:1;min-width:0}
+.now-title{display:block;width:calc(100% + 12px);margin:0 -6px;padding:2px 6px;border:0;border-radius:8px;background:transparent;font-size:clamp(22px,3vw,34px);font-weight:750;letter-spacing:-.02em;line-height:1.2;resize:none;overflow:hidden}
+.now-title:hover{background:rgba(236,230,218,.05)}
+.now-title:focus{background:var(--booth);outline:2px solid var(--edge);outline-offset:0}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:4px;color:var(--dim);font-size:14px}
+.pos{font-family:var(--code);font-stretch:75%;font-size:12px;color:var(--faint)}
+.now-ctrl{display:flex;gap:4px;padding-top:4px}
+.now-ctrl .btn[aria-disabled=true]{opacity:.35;pointer-events:none}
+
+/* Dates print like film edge codes, and stay editable */
+.dwrap{position:relative;display:inline-flex}
+.datebtn{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:3px 6px;margin-left:-6px;border-radius:6px;color:var(--edge);font-family:var(--code);font-stretch:75%;font-size:13px;letter-spacing:.02em}
+.datebtn svg{width:13px;height:13px;opacity:.55}
+.datebtn:hover{background:var(--edge-soft)}
+.datebtn:hover svg{opacity:1}
+.dinput{position:absolute;left:0;bottom:0;width:100%;height:100%;opacity:0;pointer-events:none;border:0;padding:0}
+
+/* The reel: a horizontal film strip of accomplishments */
+.reel{margin-top:auto;padding:22px 0 26px}
+.strip{display:flex;overflow-x:auto;padding:0 var(--gut) 10px;scroll-snap-type:x proximity;scroll-padding:0 var(--gut);scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.frame{flex:0 0 var(--fw);width:var(--fw);scroll-snap-align:center;display:flex;flex-direction:column}
+.yr{height:24px;padding-left:2px;font-family:var(--code);font-stretch:75%;font-size:12px;color:var(--dim);white-space:nowrap}
+.film{padding:22px 6px;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Crect x='6' y='1.5' width='8' height='7' rx='1.6' fill='%231A1B2E'/%3E%3C/svg%3E") repeat-x 0 6px,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Crect x='6' y='1.5' width='8' height='7' rx='1.6' fill='%231A1B2E'/%3E%3C/svg%3E") repeat-x 0 calc(100% - 6px),
+  var(--film)}
+.frame.splice .film{box-shadow:inset 2px 0 0 rgba(236,230,218,.35)}
+.frame:first-child .film{border-radius:6px 0 0 6px}
+.thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:3px;overflow:hidden;background:#0E0E14;color:var(--faint)}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.8) brightness(.82)}
+.thumb:hover img,.frame.on .thumb img{filter:none}
+.thumb .ph{position:absolute;inset:0;display:grid;place-items:center}
+.thumb .ph svg{width:26px;height:26px}
+.frame.on .thumb{outline:2px solid var(--edge);outline-offset:2px}
+.badge{position:absolute;left:6px;bottom:6px;padding:2px 6px;border-radius:4px;background:rgba(10,10,18,.78);color:var(--paper);font-family:var(--code);font-stretch:75%;font-size:11px;line-height:1.5}
+.frame.on .badge.playing{background:var(--edge);color:var(--edge-ink)}
+.cap{padding:10px 8px 0}
+.frame.on .datebtn{font-weight:600}
+.ftitle{display:block;width:calc(100% + 12px);height:calc(2 * 1.35em + 8px);margin:2px -6px 0;padding:4px 6px;resize:none;overflow:hidden;border:0;border-radius:6px;background:transparent;font-size:14px;font-weight:500;line-height:1.35}
+.ftitle::placeholder{color:var(--faint)}
+.ftitle:hover{background:rgba(236,230,218,.05)}
+.ftitle:focus{background:var(--booth);outline:2px solid var(--edge);outline-offset:0}
+.frame.add .film{background:transparent;padding:22px 6px}
+.addframe{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;aspect-ratio:16/9;border:1.5px dashed var(--line-2);border-radius:6px;background:transparent;color:var(--dim);font-weight:600;font-size:14px}
+.addframe:hover{border-color:var(--edge);color:var(--paper)}
+.addframe svg{width:22px;height:22px}
+
+/* Menus, dialogs, toasts */
+.menu{position:fixed;z-index:60;min-width:240px;max-width:min(320px,calc(100vw - 16px));padding:6px;background:var(--booth);border:1px solid var(--line-2);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:none;text-align:left;font-size:14px}
+.menu button:hover,.menu button:focus-visible{background:var(--booth-2);outline:none}
+.menu .danger{color:var(--danger)}
+.menu .sep{height:1px;margin:6px 4px;background:var(--line)}
+.menu .note{padding:8px 10px 6px;font-size:13px;color:var(--dim);line-height:1.4}
+.menu .note b{color:var(--paper);font-weight:600;word-break:break-all}
+
+dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line-2);border-radius:16px;background:var(--booth);color:var(--paper)}
+dialog::backdrop{background:rgba(8,8,18,.66)}
+.dlg-body{padding:22px 24px 4px}
+.dlg-body h2{margin:0 0 18px;font-size:21px;font-weight:750;letter-spacing:-.01em}
+.dlg-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 24px 20px}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+.field>label,.lbl{font-size:14px;font-weight:650}
+.hint{margin:0;font-size:13px;color:var(--dim);line-height:1.4}
+.err{margin:0;font-size:13px;color:var(--danger)}
+.inp{height:44px;width:100%;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--ink)}
+.inp:focus{outline:2px solid var(--edge);outline-offset:0;border-color:transparent}
+.seg{display:inline-flex;align-self:flex-start;gap:3px;padding:3px;border:1px solid var(--line-2);border-radius:10px}
+.seg button{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--dim);font-size:14px;font-weight:600}
+.seg button svg{width:16px;height:16px}
+.seg button[aria-pressed=true]{background:var(--booth-2);color:var(--paper)}
+.drop{display:flex;align-items:center;gap:14px;padding:14px;border:1.5px dashed var(--line-2);border-radius:12px;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--edge);background:var(--edge-soft)}
+.drop:focus-within{outline:2px solid var(--edge);outline-offset:2px}
+.drop-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.drop-txt strong{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv{flex:none;display:grid;place-items:center;width:128px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#0E0E14;color:var(--faint)}
+.pv img{width:100%;height:100%;object-fit:cover}
+.pv svg{width:24px;height:24px}
+.cur,.linkinfo{display:flex;align-items:center;gap:14px;padding:10px;border-radius:12px;background:var(--ink)}
+.cur-name{font-weight:600;overflow-wrap:anywhere}
+.ask-body p{margin:0;color:var(--dim)}
+
+.toast{position:fixed;left:50%;bottom:24px;z-index:80;max-width:min(520px,calc(100vw - 32px));padding:11px 16px;border-radius:10px;background:var(--paper);color:var(--ink);font-size:14px;font-weight:550;box-shadow:0 10px 30px rgba(0,0,0,.4);transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.drophint{position:fixed;inset:12px;z-index:70;display:grid;place-items:center;border:2px dashed var(--edge);border-radius:18px;background:rgba(26,27,46,.88);font-size:22px;font-weight:700;pointer-events:none}
+
+/* Sign-in */
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;overflow:auto;background:var(--ink)}
+.gate-card{width:min(400px,100%)}
+.gate-card .brand{font-size:26px;margin-bottom:10px}
+.gate-card .brand img{width:36px;height:36px}
+.gate-card>p{margin:0 0 22px;color:var(--dim)}
+.gate-card .btn{width:100%;height:46px}
+.or{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--faint);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.gate form{display:flex;flex-direction:column;gap:10px}
+.gate .row{display:flex;gap:8px}
+.gate .row .btn{flex:1}
+.linkbtn{border:0;background:none;padding:4px 0;color:var(--edge);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.gate .local{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+
+body.booting main,body.booting .top-actions{visibility:hidden}
+
+@media (max-width:640px){
+  :root{--fw:160px}
+  .btn .lg{display:none}.btn .sm{display:inline}
+  .top{padding-top:10px;padding-bottom:10px}
+  .screen{border-radius:10px}
+  .now{flex-direction:column;align-items:stretch;gap:0}
+  .meta{min-height:40px;padding-right:128px}
+  .now-ctrl{align-self:flex-end;margin-top:-40px;padding-top:0}
+  .reel{padding-top:14px}
+  .pv{width:104px}
+  .dlg-body{padding:20px 18px 4px}.dlg-foot{padding:12px 18px 18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body class="booting">
+
+<header class="top">
+  <h1 class="brand"><img src="icon.svg" alt="">Accomplishments</h1>
+  <div class="top-actions">
+    <button class="btn pri" id="addBtn" type="button" data-i="plus"><span class="lg">Add accomplishment</span><span class="sm">Add</span></button>
+    <button class="btn icon quiet" id="acctBtn" type="button" aria-label="Account and backups" aria-haspopup="menu" data-i="user"></button>
+  </div>
+</header>
+
+<main>
+  <section class="stage" aria-label="Now playing">
+    <div class="screen-wrap"><div class="screen" id="screen"></div></div>
+    <div class="now" id="now" hidden>
+      <div class="now-text">
+        <textarea class="now-title" id="nowTitle" rows="1" maxlength="140" aria-label="Title"></textarea>
+        <div class="meta">
+          <span class="dwrap"><button class="datebtn" id="nowDateBtn" type="button"><span></span></button><input class="dinput" id="nowDate" type="date" tabindex="-1" aria-hidden="true"></span>
+          <span id="nowAdded"></span>
+          <span class="pos" id="nowPos"></span>
+        </div>
+      </div>
+      <div class="now-ctrl">
+        <button class="btn icon quiet" id="prevBtn" type="button" aria-label="Previous accomplishment" data-i="left"></button>
+        <button class="btn icon quiet" id="nextBtn" type="button" aria-label="Next accomplishment" data-i="right"></button>
+        <button class="btn icon quiet" id="moreBtn" type="button" aria-label="More options" aria-haspopup="menu" data-i="more"></button>
+      </div>
+    </div>
+  </section>
+  <section class="reel" aria-label="Timeline">
+    <div class="strip" id="strip" role="list"></div>
+  </section>
+</main>
+
+<section class="gate" id="gate" hidden aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <h1 class="brand" id="gateTitle"><img src="icon.svg" alt="">Accomplishments</h1>
+    <p>Sign in to keep your accomplishments and their videos in sync on every device. It's the same account you use for justTrain.</p>
+    <button class="btn pri" id="gGoogle" type="button">Sign in with Google</button>
+    <div class="or">or use email</div>
+    <form id="gForm" novalidate>
+      <label class="vh" for="gEmail">Email</label>
+      <input class="inp" id="gEmail" type="email" autocomplete="email" placeholder="you@example.com">
+      <label class="vh" for="gPw">Password</label>
+      <input class="inp" id="gPw" type="password" autocomplete="current-password" placeholder="Password">
+      <div class="row"><button class="btn" type="submit" data-k="in">Sign in</button><button class="btn" type="button" data-k="new">Create account</button></div>
+      <button class="linkbtn" type="button" data-k="reset" style="align-self:flex-start">Reset password</button>
+      <p class="err" id="gErr" role="alert" hidden></p>
+    </form>
+    <div class="local">
+      <button class="linkbtn" id="gLocal" type="button">Use without an account</button>
+      <p class="hint" style="margin-top:6px">Everything stays in this browser on this device.</p>
+    </div>
+  </div>
+</section>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form id="dlgForm" novalidate>
+    <div class="dlg-body">
+      <h2 id="dlgTitle">Add accomplishment</h2>
+      <div class="field">
+        <label for="fTitle">Title</label>
+        <input class="inp" id="fTitle" type="text" maxlength="140" placeholder="Ran my first half marathon" autocomplete="off">
+        <p class="err" id="eTitle" hidden></p>
+      </div>
+      <div class="field">
+        <span class="lbl" id="vLbl">Video</span>
+        <div class="cur" id="vCur" hidden><div class="pv" id="cPv"></div><div><div class="cur-name" id="cName"></div><p class="hint">Keep it, or choose a new one below.</p></div></div>
+        <div class="seg" role="group" aria-labelledby="vLbl">
+          <button type="button" data-src="file" aria-pressed="true" data-i="upload">Upload a file</button>
+          <button type="button" data-src="link" aria-pressed="false" data-i="link">Paste a link</button>
+        </div>
+        <div id="pFile">
+          <label class="drop" id="drop">
+            <input class="vh" id="fFile" type="file" accept="video/*">
+            <span class="pv" id="fPv" data-i="video"></span>
+            <span class="drop-txt"><strong id="fName">Choose a video</strong><span class="hint" id="fHint">or drop it here. MP4 plays on every device.</span></span>
+          </label>
+        </div>
+        <div id="pLink" hidden>
+          <input class="inp" id="fLink" type="url" inputmode="url" placeholder="https://youtu.be/..." autocomplete="off" aria-label="Video link">
+          <div class="linkinfo" id="lInfo" hidden style="margin-top:10px"><span class="pv" id="lPv"></span><span id="lTxt"></span></div>
+          <p class="hint" style="margin-top:8px">YouTube, Vimeo, Google Drive, or a direct link to a video file. A linked video is only as private as its settings on that site: anyone with an unlisted YouTube link can watch it. For videos only you can see, upload the file.</p>
+        </div>
+        <p class="err" id="eVideo" hidden></p>
+      </div>
+      <div class="field">
+        <label for="fDate">Date</label>
+        <input class="inp" id="fDate" type="date">
+        <p class="hint" id="dHint">Today's date is filled in. Change it if this happened earlier.</p>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" id="dCancel" type="button">Cancel</button>
+      <button class="btn pri" id="dSave" type="submit">Add accomplishment</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="askDlg" aria-labelledby="askTitle">
+  <div class="dlg-body ask-body"><h2 id="askTitle"></h2><p id="askText"></p></div>
+  <div class="dlg-foot" id="askBtns"></div>
+</dialog>
+
+<div class="menu" id="menu" role="menu" hidden></div>
+<div class="drophint" id="dropHint" hidden>Drop the video to add an accomplishment</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input class="vh" id="imgPick" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+<input class="vh" id="backupPick" type="file" accept="application/json,.json" tabindex="-1" aria-hidden="true">
+
+<script src="config.js"></script>
+<script src="fb.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* ---------- small helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I = {
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  play: svg('<path d="M7 4.8v14.4L19 12z" fill="currentColor" stroke="none"/>'),
+  left: svg('<path d="M15 6l-6 6 6 6"/>'),
+  right: svg('<path d="M9 6l6 6-6 6"/>'),
+  more: svg('<circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/>'),
+  pencil: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+  user: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
+  upload: svg('<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>'),
+  link: svg('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+  video: svg('<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5 21 7.5v9l-5-3"/>'),
+  image: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/>'),
+  frame: svg('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/>'),
+  trash: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
+  ext: svg('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+  download: svg('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 20h16"/>'),
+  restore: svg('<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>'),
+  logout: svg('<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/>'),
+  cloud: svg('<path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.5A3.8 3.8 0 0 1 17.5 18z"/><path d="M12 16v-5M9.8 13 12 10.8l2.2 2.2"/>'),
+  login: svg('<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5"/><path d="M14 8l4 4-4 4M18 12H8"/>'),
+};
+document.querySelectorAll('[data-i]').forEach(el => el.insertAdjacentHTML('afterbegin', I[el.dataset.i]));
+
+const pad = n => String(n).padStart(2, '0');
+const isoDay = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const isDay = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+const dayOf = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const fmtDay = s => isDay(s) ? dayOf(s).toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'}) : '';
+const newId = () => (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : Date.now().toString(36) + Math.random().toString(36).slice(2)).slice(0, 20);
+const fmtSize = b => b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? Math.round(b / 1e6) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
+const typing = el => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+
+let toastTimer;
+function toast(msg, ms = 3400) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), ms);
+}
+
+/* ---------- on-device storage (IndexedDB): entries in local mode, and video files ---------- */
+const IDB = {
+  db: null, mem: null,
+  async open() {
+    try {
+      this.db = await new Promise((res, rej) => {
+        const r = indexedDB.open('accomplishments', 1);
+        r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('items', {keyPath: 'id'}); d.createObjectStore('blobs'); };
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked'));
+      });
+    } catch (e) { console.warn('IndexedDB unavailable, keeping data in memory', e); this.mem = {items: new Map(), blobs: new Map()}; }
+  },
+  run(store, mode, fn) {
+    return new Promise((res, rej) => {
+      const t = this.db.transaction(store, mode); const r = fn(t.objectStore(store));
+      t.oncomplete = () => res(r ? r.result : undefined); t.onerror = t.onabort = () => rej(t.error);
+    });
+  },
+  all(s) { return this.mem ? Promise.resolve([...this.mem[s].values()]) : this.run(s, 'readonly', o => o.getAll()); },
+  get(s, k) { return this.mem ? Promise.resolve(this.mem[s].get(k)) : this.run(s, 'readonly', o => o.get(k)); },
+  put(s, v, k) { if (this.mem) { this.mem[s].set(k ?? v.id, v); return Promise.resolve(); } return this.run(s, 'readwrite', o => k === undefined ? o.put(v) : o.put(v, k)); },
+  del(s, k) { if (this.mem) { this.mem[s].delete(k); return Promise.resolve(); } return this.run(s, 'readwrite', o => o.delete(k)); },
+  clear(s) { if (this.mem) { this.mem[s].clear(); return Promise.resolve(); } return this.run(s, 'readwrite', o => o.clear()); },
+};
+
+/* ---------- app state ---------- */
+const S = {mode: null, user: null, uid: null, items: [], sel: localStorage.getItem('acc.sel'), uploads: new Map(), ready: false};
+const CFG = window.FIREBASE_CONFIG || null;
+const canCloud = !!(CFG && window.FB && /^https?:$/.test(location.protocol));
+let auth = null, fs = null, store = null;
+
+const sortItems = a => a.sort((x, y) => (x.date || '').localeCompare(y.date || '') || (x.addedAt || 0) - (y.addedAt || 0));
+const byId = id => S.items.find(x => x.id === id);
+const selItem = () => byId(S.sel);
+function upsert(it) { const i = S.items.findIndex(x => x.id === it.id); if (i < 0) S.items.push(it); else S.items[i] = it; }
+
+const LocalStore = {
+  async start() { S.items = await IDB.all('items'); onItems(); },
+  stop() {},
+  async put(it) { upsert(it); onItems(); await IDB.put('items', it); },
+  async remove(id) { S.items = S.items.filter(x => x.id !== id); onItems(); await IDB.del('items', id); },
+};
+const CloudStore = {
+  col: null, unsub: null,
+  start() {
+    this.col = FB.collection(fs, 'users', S.uid, 'milestones');
+    this.unsub = FB.onSnapshot(this.col, snap => {
+      S.items = snap.docs.map(d => ({...d.data(), id: d.id})); onItems();
+    }, err => {
+      document.body.classList.remove('booting');
+      toast(`Couldn't load your accomplishments (${err.code || err.message}). Check your connection and reload.`, 8000);
+    });
+  },
+  stop() { if (this.unsub) this.unsub(); this.unsub = null; },
+  async put(it) { upsert(it); onItems(); await FB.setDoc(FB.doc(this.col, it.id), JSON.parse(JSON.stringify(it))); },
+  async remove(id) { S.items = S.items.filter(x => x.id !== id); onItems(); await FB.deleteDoc(FB.doc(this.col, id)); },
+};
+function save(it) { return store.put(it).catch(e => toast(`Couldn't save that change (${e.code || e.message}).`, 6000)); }
+function patch(id, changes) { const it = byId(id); if (!it) return; save({...it, ...changes, updatedAt: Date.now()}); }
+
+function onItems() {
+  sortItems(S.items);
+  if (S.mode === 'cloud') S.items.filter(x => x.video && x.video.type === 'cloud' && x.video.url).forEach(x => {
+    const {url, ...video} = x.video; save({...x, video});
+  });
+  S.ready = true;
+  if (!selItem()) S.sel = S.items.length ? S.items[S.items.length - 1].id : null;
+  render();
+}
+
+/* ---------- video sources ---------- */
+function parseLink(raw) {
+  let u; try { u = new URL(String(raw).trim()); } catch { return null; }
+  if (!/^https?:$/.test(u.protocol)) return null;
+  const h = u.hostname.replace(/^(www|m)\./, '');
+  let id = null;
+  if (h === 'youtu.be') id = u.pathname.split('/')[1];
+  else if (h === 'youtube.com' || h === 'music.youtube.com' || h === 'youtube-nocookie.com')
+    id = u.searchParams.get('v') || (u.pathname.match(/^\/(?:shorts|embed|live|v)\/([\w-]{11})/) || [])[1];
+  if (id && /^[\w-]{11}$/.test(id)) return {type: 'youtube', id, url: u.href};
+  if (h === 'vimeo.com' || h === 'player.vimeo.com') {
+    const m = u.pathname.match(/(?:\/video)?\/(\d+)(?:\/([\da-f]{6,}))?/);
+    if (m) return {type: 'vimeo', id: m[1], hash: m[2] || u.searchParams.get('h') || '', url: u.href};
+  }
+  if (h === 'drive.google.com') {
+    const m = u.pathname.match(/\/file\/d\/([\w-]+)/); const did = m ? m[1] : u.searchParams.get('id');
+    if (did) return {type: 'drive', id: did, url: u.href};
+  }
+  return {type: 'link', url: u.href};
+}
+const srcName = v => !v ? 'No video' : v.type === 'youtube' ? 'YouTube video' : v.type === 'vimeo' ? 'Vimeo video'
+  : v.type === 'drive' ? 'Google Drive video' : v.type === 'link' ? 'Video link' : (v.name || 'Uploaded video') + (v.size ? ` (${fmtSize(v.size)})` : '');
+const openUrl = v => !v ? '' : v.type === 'youtube' ? `https://youtu.be/${v.id}` : v.type === 'drive' ? `https://drive.google.com/file/d/${v.id}/view` : v.type === 'link' ? v.url : '';
+const sig = v => v ? [v.type, v.id, v.hash, v.url, v.name, v.size].join('|') : 'none';
+
+/* Draw a video frame or image into a 16:9 thumbnail. Tall videos get a blurred backdrop instead of a hard crop. */
+function toThumb(src) {
+  const sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight;
+  if (!sw || !sh) throw new Error('no size');
+  const W = 512, H = 288, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const cover = Math.max(W / sw, H / sh);
+  if (sw / sh < 1.2) {
+    g.filter = 'blur(18px) brightness(.5)';
+    g.drawImage(src, (W - sw * cover) / 2, (H - sh * cover) / 2, sw * cover, sh * cover);
+    g.filter = 'none'; g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 0, W, H);
+    const fit = Math.min(W / sw, H / sh);
+    g.drawImage(src, (W - sw * fit) / 2, (H - sh * fit) / 2, sw * fit, sh * fit);
+  } else {
+    g.drawImage(src, (W - sw * cover) / 2, (H - sh * cover) / 2, sw * cover, sh * cover);
+  }
+  return c.toDataURL('image/jpeg', 0.76); // throws on cross-origin video without CORS
+}
+function grabFrame(url, cross) {
+  return new Promise(resolve => {
+    const v = document.createElement('video'); let done = false;
+    const finish = val => { if (done) return; done = true; clearTimeout(tm); v.removeAttribute('src'); v.load(); resolve(val); };
+    const tm = setTimeout(() => finish(''), 12000);
+    const draw = () => { try { finish(toThumb(v)); } catch { finish(''); } };
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; if (cross) v.crossOrigin = 'anonymous';
+    v.addEventListener('loadeddata', () => {
+      const d = isFinite(v.duration) ? v.duration : 0;
+      const t = Math.max(0, Math.min(Math.max(d * 0.15, 0.1), 3, d - 0.1));
+      if (t < 0.05) draw(); else { v.addEventListener('seeked', draw, {once: true}); v.currentTime = t; }
+    }, {once: true});
+    v.addEventListener('error', () => finish(''), {once: true});
+    v.src = url;
+  });
+}
+function imageThumb(file) {
+  return new Promise(resolve => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { try { resolve(toThumb(img)); } catch { resolve(''); } URL.revokeObjectURL(url); };
+    img.onerror = () => { resolve(''); URL.revokeObjectURL(url); };
+    img.src = url;
+  });
+}
+async function linkThumb(v) {
+  if (v.type === 'youtube') return `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;
+  if (v.type === 'drive') return `https://drive.google.com/thumbnail?id=${v.id}&sz=w640`;
+  if (v.type === 'vimeo') {
+    try {
+      const r = await fetch(`https://vimeo.com/api/oembed.json?width=640&url=${encodeURIComponent(v.url)}`);
+      if (r.ok) return (await r.json()).thumbnail_url || '';
+    } catch {}
+    return '';
+  }
+  return grabFrame(v.url, true);
+}
+
+/* ---------- video files in Firebase Storage (falls back to this device) ---------- */
+const cloudVideoOff = () => localStorage.getItem('acc.cloudVideo') === 'off';
+const setCloudVideoOff = off => off ? localStorage.setItem('acc.cloudVideo', 'off') : localStorage.removeItem('acc.cloudVideo');
+const storageBase = () => `https://firebasestorage.googleapis.com/v0/b/${CFG.storageBucket}/o`;
+
+function xhrUpload(url, file, token, onPct) {
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', url);
+    x.setRequestHeader('Authorization', 'Firebase ' + token);
+    x.setRequestHeader('Content-Type', file.type || 'video/mp4');
+    x.upload.onprogress = e => e.lengthComputable && onPct(Math.round(e.loaded / e.total * 100));
+    x.onload = () => {
+      if (x.status >= 200 && x.status < 300) { try { res(JSON.parse(x.responseText)); } catch { res({}); } }
+      else { const e = new Error('upload ' + x.status); e.status = x.status; rej(e); }
+    };
+    x.onerror = () => { const e = new Error('network'); e.status = 0; rej(e); };
+    x.send(file);
+  });
+}
+async function deleteCloudFile(path) {
+  if (!path || !S.user) return;
+  try { const t = await S.user.getIdToken(); await fetch(`${storageBase()}/${encodeURIComponent(path)}`, {method: 'DELETE', headers: {Authorization: 'Firebase ' + t}}); } catch {}
+}
+async function uploadToCloud(id, file) {
+  if (S.mode !== 'cloud' || !S.user || !CFG.storageBucket || cloudVideoOff() || S.uploads.has(id)) return;
+  const safe = (file.name || 'video').replace(/[^\w.\-]+/g, '_').slice(-80);
+  const path = `users/${S.uid}/milestones/${id}/${Date.now()}-${safe}`;
+  S.uploads.set(id, 0); renderStrip();
+  try {
+    const token = await S.user.getIdToken();
+    const meta = await xhrUpload(`${storageBase()}?name=${encodeURIComponent(path)}`, file, token, p => { S.uploads.set(id, p); renderStrip(); });
+    // Firebase also returns a public download link here. It's deliberately not saved anywhere:
+    // the video is only ever fetched with your sign-in (see sw.js).
+    const cur = byId(id);
+    // Entry deleted, or its video replaced, while uploading: throw this copy away.
+    if (!cur || !cur.video || cur.video.type !== 'device' || cur.video.size !== file.size) { deleteCloudFile(path); return; }
+    await store.put({...cur, video: {type: 'cloud', path, name: cur.video.name, size: file.size, mime: file.type || ''}, updatedAt: Date.now()});
+    IDB.del('blobs', id).catch(() => {});
+    toast('Video uploaded. Only you can watch it, on any device you sign in on.', 4500);
+  } catch (e) {
+    if (e.status === 0 && !navigator.onLine) toast("You're offline, so the video stays on this device for now. Upload it later from the menu.", 6000);
+    else if ([0, 400, 401, 402, 403, 404, 412].includes(e.status)) {
+      setCloudVideoOff(true);
+      toast("Saved on this device only: video storage isn't turned on in Firebase yet. See the README to turn it on.", 7000);
+    } else toast("The upload didn't finish. The video is still on this device; try again from the menu.", 6000);
+  } finally { S.uploads.delete(id); renderStrip(); }
+}
+
+/* ---------- rendering: the film strip ---------- */
+const strip = $('#strip');
+const frames = new Map();
+let addFrame;
+
+function makeFrame(id) {
+  const el = document.createElement('div');
+  el.className = 'frame'; el.setAttribute('role', 'listitem'); el.dataset.id = id;
+  el.innerHTML = `<div class="yr"></div>
+    <div class="film"><button class="thumb" type="button"><span class="ph">${I.video}</span><img alt="" hidden><span class="badge" hidden></span></button></div>
+    <div class="cap">
+      <span class="dwrap"><button class="datebtn" type="button"><span></span>${I.pencil}</button><input class="dinput" type="date" tabindex="-1" aria-hidden="true"></span>
+      <textarea class="ftitle" rows="2" maxlength="140" placeholder="Add a title" aria-label="Title"></textarea>
+    </div>`;
+  const img = el.querySelector('img');
+  img.onerror = () => { img.hidden = true; el.querySelector('.ph').hidden = false; };
+  img.onload = () => { img.hidden = false; el.querySelector('.ph').hidden = true; };
+  el.querySelector('.thumb').addEventListener('click', () => select(id, true));
+  wireDate(el.querySelector('.datebtn'), el.querySelector('.dinput'), () => id);
+  wireTitle(el.querySelector('.ftitle'), () => id);
+  return el;
+}
+function makeAddFrame() {
+  const el = document.createElement('div');
+  el.className = 'frame add'; el.setAttribute('role', 'listitem');
+  el.innerHTML = `<div class="yr"></div><div class="film"><button class="addframe" type="button">${I.plus}Add accomplishment</button></div>`;
+  el.querySelector('button').addEventListener('click', () => openAdd());
+  return el;
+}
+function renderStrip() {
+  if (!addFrame) addFrame = makeAddFrame();
+  const seen = new Set(); let prevYear = null;
+  S.items.forEach((it, i) => {
+    seen.add(it.id);
+    let el = frames.get(it.id); if (!el) { el = makeFrame(it.id); frames.set(it.id, el); }
+    const year = (it.date || '').slice(0, 4), newYear = year !== prevYear; prevYear = year;
+    el.querySelector('.yr').textContent = newYear ? year : '';
+    el.classList.toggle('splice', newYear && i > 0);
+    const on = it.id === S.sel;
+    el.classList.toggle('on', on);
+    const thumbBtn = el.querySelector('.thumb');
+    thumbBtn.setAttribute('aria-label', `Play ${it.title || 'untitled'}, ${fmtDay(it.date)}`);
+    if (on) thumbBtn.setAttribute('aria-current', 'true'); else thumbBtn.removeAttribute('aria-current');
+    const img = el.querySelector('img');
+    if (it.thumb) { if (img.getAttribute('src') !== it.thumb) { img.hidden = true; img.src = it.thumb; } }
+    else { img.removeAttribute('src'); img.hidden = true; el.querySelector('.ph').hidden = false; }
+    const badge = el.querySelector('.badge');
+    let b = '', playing = false;
+    if (S.uploads.has(it.id)) b = `Uploading ${S.uploads.get(it.id)}%`;
+    else if (!it.video) b = 'No video yet';
+    else if (S.mode === 'cloud' && it.video.type === 'device') b = 'On one device';
+    else if (on) { b = 'Now showing'; playing = true; }
+    badge.textContent = b; badge.hidden = !b; badge.classList.toggle('playing', playing);
+    el.querySelector('.datebtn span').textContent = fmtDay(it.date);
+    el.querySelector('.datebtn').setAttribute('aria-label', `Date: ${fmtDay(it.date)}. Change date`);
+    el.querySelector('.dinput').value = it.date || '';
+    const ta = el.querySelector('.ftitle');
+    if (document.activeElement !== ta) ta.value = it.title || '';
+  });
+  for (const [id, el] of frames) if (!seen.has(id)) { el.remove(); frames.delete(id); }
+  const want = S.items.map(it => frames.get(it.id)).concat(addFrame);
+  want.forEach((el, i) => { if (strip.children[i] !== el) strip.insertBefore(el, strip.children[i] || null); });
+  addFrame.querySelector('.yr').textContent = S.items.length ? '' : new Date().getFullYear();
+}
+function scrollToSel(smooth) {
+  const el = frames.get(S.sel); if (!el) return;
+  const left = el.offsetLeft - (strip.clientWidth - el.offsetWidth) / 2;
+  strip.scrollTo({left, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto'});
+}
+
+/* Inline editing, shared by the strip and the big title */
+function wireDate(btn, input, getId) {
+  btn.addEventListener('click', () => {
+    try { input.showPicker(); } catch { input.style.pointerEvents = 'auto'; input.focus(); input.click(); }
+  });
+  input.addEventListener('change', () => {
+    input.style.pointerEvents = '';
+    const id = getId(), it = byId(id);
+    if (!it || !isDay(input.value) || input.value === it.date) return;
+    patch(id, {date: input.value});
+    toast(`Moved to ${fmtDay(input.value)}`);
+    requestAnimationFrame(() => scrollToSel(true));
+  });
+}
+function wireTitle(el, getId) {
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); el.blur(); }
+    if (e.key === 'Escape') { const it = byId(getId()); el.value = it ? it.title : ''; el.blur(); }
+  });
+  el.addEventListener('blur', () => {
+    const it = byId(getId()); if (!it) return;
+    const v = el.value.replace(/\s+/g, ' ').trim();
+    if (!v) { el.value = it.title || ''; return; }
+    if (v !== it.title) patch(it.id, {title: v});
+  });
+}
+
+/* ---------- rendering: what's playing ---------- */
+const screen = $('#screen');
+let screenKey = '', objUrl = null, playToken = 0;
+
+function renderNow() {
+  const it = selItem(), now = $('#now');
+  now.hidden = !it; if (!it) return;
+  const t = $('#nowTitle'); if (document.activeElement !== t) t.value = it.title || '';
+  fitTitle();
+  $('#nowDateBtn span').textContent = fmtDay(it.date);
+  $('#nowDateBtn').setAttribute('aria-label', `Date: ${fmtDay(it.date)}. Change date`);
+  if (!$('#nowDateBtn svg')) $('#nowDateBtn').insertAdjacentHTML('beforeend', I.pencil);
+  $('#nowDate').value = it.date || '';
+  const added = it.addedAt ? isoDay(new Date(it.addedAt)) : '';
+  $('#nowAdded').textContent = added && added !== it.date ? `Added ${fmtDay(added)}` : '';
+  const i = S.items.indexOf(it);
+  $('#nowPos').textContent = `${i + 1} of ${S.items.length}`;
+  $('#prevBtn').setAttribute('aria-disabled', i <= 0); $('#nextBtn').setAttribute('aria-disabled', i >= S.items.length - 1);
+}
+
+function fitTitle() { const t = $('#nowTitle'); if ($('#now').hidden) return; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+addEventListener('resize', fitTitle);
+if (document.fonts) { document.fonts.ready.then(fitTitle); document.fonts.addEventListener('loadingdone', fitTitle); }
+
+function teardown() {
+  playToken++;
+  const v = screen.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+  if (objUrl) { URL.revokeObjectURL(objUrl); objUrl = null; }
+  screen.classList.remove('empty'); delete screen.dataset.playing;
+}
+function renderScreen(play) {
+  const it = selItem();
+  const key = it ? it.id + '#' + sig(it.video) : (S.ready ? 'empty' : 'boot');
+  if (key === screenKey) { if (play && it) startPlayback(it); else refreshPoster(it); return; }
+  screenKey = key; teardown();
+  if (!it) {
+    if (key === 'empty') {
+      screen.classList.add('empty');
+      screen.innerHTML = `<div class="screen-msg"><h2>Add your first accomplishment</h2><p>Pick a video from your device or paste a YouTube link. It plays here, and lands on the timeline below.</p><button class="btn pri" type="button" data-act="add">${I.plus}Add accomplishment</button></div>`;
+    } else screen.innerHTML = '';
+    return;
+  }
+  if (!it.video) {
+    screen.innerHTML = `${it.thumb ? `<img class="poster" alt="" src="${esc(it.thumb)}">` : ''}<div class="screen-msg"><h2>No video yet</h2><p>Attach the video for this accomplishment and it'll play here.</p><button class="btn pri" type="button" data-act="edit">${I.video}Add video</button></div>`;
+    return;
+  }
+  if (play) startPlayback(it); else showPoster(it);
+}
+function showPoster(it) {
+  screen.innerHTML = `${it.thumb ? `<img class="poster" alt="" src="${esc(it.thumb)}">` : ''}<button class="bigplay" type="button" aria-label="Play ${esc(it.title)}">${I.play}</button>`;
+  const p = screen.querySelector('.poster'); if (p) p.onerror = () => p.remove();
+  screen.querySelector('.bigplay').addEventListener('click', () => startPlayback(it));
+}
+function refreshPoster(it) {
+  const p = screen.querySelector('.poster');
+  if (it && p && it.thumb && p.getAttribute('src') !== it.thumb) p.src = it.thumb;
+}
+function screenMessage(title, text, actions = '') {
+  screen.innerHTML = `<div class="screen-msg"><h2>${esc(title)}</h2><p>${text}</p>${actions}</div>`;
+}
+async function startPlayback(it) {
+  if (screen.dataset.playing === it.id) { const v = screen.querySelector('video'); if (v && v.paused) v.play().catch(() => {}); return; }
+  teardown(); const token = playToken; screen.dataset.playing = it.id;
+  const v = it.video;
+  const frame = src => { screen.innerHTML = `<iframe src="${esc(src)}" title="${esc(it.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>`; };
+  if (v.type === 'youtube') return frame(`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&playsinline=1`);
+  if (v.type === 'vimeo') return frame(`https://player.vimeo.com/video/${v.id}?autoplay=1${v.hash ? '&h=' + v.hash : ''}`);
+  if (v.type === 'drive') return frame(`https://drive.google.com/file/d/${v.id}/preview`);
+  let src = v.url;
+  if (v.type === 'cloud') {
+    if (S.mode !== 'cloud' || !S.user) { delete screen.dataset.playing; return screenMessage('Sign in to watch this video', 'It\'s private to your account.'); }
+    try { src = await privateSrc(v, token); } catch (e) { if (token === playToken) privateVideoProblem(v, token); return; }
+    if (token !== playToken) return;
+  }
+  if (v.type === 'device') {
+    const blob = await IDB.get('blobs', it.id).catch(() => null);
+    if (token !== playToken) return;
+    if (!blob) {
+      delete screen.dataset.playing;
+      return screenMessage('This video is on another device', S.mode === 'cloud'
+        ? "It was added on a device where it couldn't be uploaded. Open Accomplishments there to upload it, or attach the video again here."
+        : 'It isn\'t saved in this browser. Attach the video again to watch it here.',
+        `<button class="btn pri" type="button" data-act="edit">${I.video}Attach video</button>`);
+    }
+    src = objUrl = URL.createObjectURL(blob);
+  }
+  screen.innerHTML = `<video controls autoplay playsinline preload="metadata"${it.thumb ? ` poster="${esc(it.thumb)}"` : ''}></video>`;
+  const vid = screen.querySelector('video');
+  vid.addEventListener('error', () => {
+    if (token !== playToken) return;
+    delete screen.dataset.playing;
+    if (v.type === 'cloud') return privateVideoProblem(v, token);
+    const open = openUrl(v);
+    screenMessage("This video can't play here", v.type === 'device'
+      ? 'This browser can\'t read the file. MP4 (H.264) plays everywhere; try converting it, or attach a different file.'
+      : 'The link may be private, expired, or not a video file.',
+      open ? `<a class="btn" href="${esc(open)}" target="_blank" rel="noopener">${I.ext}Open the video</a>` : `<button class="btn" type="button" data-act="edit">${I.video}Change video</button>`);
+  });
+  vid.src = src;
+  vid.play().catch(() => {});
+}
+/* Private videos: streamed through sw.js with your sign-in. Without the service worker,
+   the whole file is downloaded with your sign-in first, then played. */
+const privateUrl = path => `${storageBase()}/${encodeURIComponent(path)}?alt=media`;
+async function privateSrc(v, token) {
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) return 'private-video/' + encodeURIComponent(v.path);
+  screen.innerHTML = '<div class="screen-msg"><p>Loading your video...</p></div>';
+  const r = await fetch(privateUrl(v.path), {headers: {Authorization: 'Firebase ' + await S.user.getIdToken()}});
+  if (!r.ok) throw new Error('download ' + r.status);
+  const blob = await r.blob();
+  if (token !== playToken) return '';
+  return objUrl = URL.createObjectURL(blob);
+}
+/* Work out why a private video didn't load, and say what to do about it */
+async function privateVideoProblem(v, token) {
+  let title = "This video couldn't load", text = 'Check your connection and try again.';
+  try {
+    const viaWorker = navigator.serviceWorker && navigator.serviceWorker.controller;
+    const r = viaWorker
+      ? await fetch('private-video/' + encodeURIComponent(v.path), {headers: {Range: 'bytes=0-0'}})
+      : await fetch(privateUrl(v.path), {headers: {Authorization: 'Firebase ' + await S.user.getIdToken(), Range: 'bytes=0-0'}});
+    if (r.status === 401) { title = 'Sign in again to watch this video'; text = 'Your sign-in has expired. Sign out from the account menu and sign back in.'; }
+    else if (r.status === 403) { title = "Your account can't open this video"; text = 'Check the Storage rules in the Firebase console (see the README).'; }
+    else if (r.status === 404) { title = 'This video file is missing'; text = 'It may have been deleted from Firebase Storage. Attach the video again.'; }
+    else if (r.status === 402) { title = 'Video storage is switched off'; text = 'Firebase Storage needs the Blaze plan to serve videos (see the README).'; }
+    else if (r.status === 502) throw new Error('blocked');
+    else if (r.ok) { title = "This video can't play here"; text = "This browser can't read the file. MP4 (H.264) plays everywhere."; }
+  } catch {
+    if (navigator.onLine) { title = 'Your browser blocked the video download'; text = 'Video storage needs its one-time CORS setting (see "Keep videos private" in the README).'; }
+  }
+  if (token !== playToken) return;
+  screenMessage(title, esc(text), `<button class="btn" type="button" data-act="edit">${I.video}Change video</button>`);
+}
+
+screen.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  if (a.dataset.act === 'add') openAdd();
+  if (a.dataset.act === 'edit') { const it = selItem(); if (it) openEdit(it); }
+});
+
+let scrolledOnce = false;
+function render() {
+  document.body.classList.remove('booting');
+  renderStrip(); renderNow(); renderScreen(false);
+  if (!scrolledOnce && S.sel) { scrolledOnce = true; requestAnimationFrame(() => scrollToSel(false)); }
+}
+function select(id, play) {
+  if (!byId(id)) return;
+  const changed = S.sel !== id;
+  S.sel = id; localStorage.setItem('acc.sel', id);
+  renderStrip(); renderNow(); renderScreen(play);
+  if (changed) scrollToSel(true);
+}
+function step(d) {
+  const i = S.items.findIndex(x => x.id === S.sel), n = S.items[i + d];
+  if (n) select(n.id, false);
+}
+
+/* Big title + date in the now panel */
+wireTitle($('#nowTitle'), () => S.sel);
+wireDate($('#nowDateBtn'), $('#nowDate'), () => S.sel);
+$('#nowTitle').addEventListener('input', e => { fitTitle(); const f = frames.get(S.sel); if (f) f.querySelector('.ftitle').value = e.target.value; });
+$('#prevBtn').addEventListener('click', () => step(-1));
+$('#nextBtn').addEventListener('click', () => step(1));
+document.addEventListener('keydown', e => {
+  if (typing(document.activeElement) || document.querySelector('dialog[open]') || !$('#gate').hidden || !$('#menu').hidden) return;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+});
+strip.addEventListener('input', e => {
+  if (!e.target.classList.contains('ftitle')) return;
+  const f = e.target.closest('.frame'); if (f && f.dataset.id === S.sel && document.activeElement === e.target) $('#nowTitle').value = e.target.value;
+});
+
+/* ---------- menus ---------- */
+const menu = $('#menu'); let menuAnchor = null;
+function openMenu(anchor, items) {
+  menu.innerHTML = items.map((m, i) => m === '-' ? '<div class="sep" role="separator"></div>'
+    : m.note ? `<div class="note">${m.note}</div>`
+    : `<button type="button" role="menuitem" data-i="${i}" class="${m.cls || ''}">${I[m.icon] || ''}${esc(m.label)}</button>`).join('');
+  menu.hidden = false;
+  const r = anchor.getBoundingClientRect(), mw = menu.offsetWidth, mh = menu.offsetHeight;
+  menu.style.left = Math.max(8, Math.min(r.right - mw, innerWidth - mw - 8)) + 'px';
+  menu.style.top = (r.bottom + 6 + mh > innerHeight - 8 ? Math.max(8, r.top - mh - 6) : r.bottom + 6) + 'px';
+  menu.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const m = items[b.dataset.i]; closeMenu(); m.run(); }));
+  menuAnchor = anchor; anchor.setAttribute('aria-expanded', 'true');
+  const first = menu.querySelector('button'); if (first) first.focus();
+}
+function closeMenu(refocus) {
+  if (menu.hidden) return; menu.hidden = true;
+  if (menuAnchor) { menuAnchor.setAttribute('aria-expanded', 'false'); if (refocus) menuAnchor.focus(); }
+  menuAnchor = null;
+}
+document.addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target) && e.target.closest('button') !== menuAnchor) closeMenu(); });
+document.addEventListener('keydown', e => {
+  if (menu.hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); const bs = [...menu.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
+    bs[(i + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length].focus();
+  }
+});
+addEventListener('resize', () => closeMenu());
+
+$('#moreBtn').addEventListener('click', e => {
+  if (menuAnchor === e.currentTarget) return closeMenu();
+  const it = selItem(); if (!it) return;
+  const v = it.video, vid = screen.dataset.playing === it.id ? screen.querySelector('video') : null;
+  const items = [{label: v ? 'Change video' : 'Add video', icon: 'video', run: () => openEdit(it)},
+                 {label: 'Choose thumbnail image', icon: 'image', run: () => pickImage(it.id)}];
+  if (vid && vid.readyState >= 2) items.push({label: 'Use this frame as thumbnail', icon: 'frame', run: () => useFrame(it.id, vid)});
+  if (v && v.type === 'device' && S.mode === 'cloud' && CFG.storageBucket && !S.uploads.has(it.id))
+    items.push({label: 'Upload video to your account', icon: 'cloud', run: () => retryUpload(it.id)});
+  if (openUrl(v)) items.push({label: 'Open video in new tab', icon: 'ext', run: () => window.open(openUrl(v), '_blank', 'noopener')});
+  items.push('-', {label: 'Delete accomplishment', icon: 'trash', cls: 'danger', run: () => removeItem(it.id)});
+  openMenu(e.currentTarget, items);
+});
+
+$('#acctBtn').addEventListener('click', e => {
+  if (menuAnchor === e.currentTarget) return closeMenu();
+  const items = [];
+  if (S.mode === 'cloud') {
+    items.push({note: `Signed in as <b>${esc(S.user.email || S.user.displayName || 'you')}</b>.<br>${cloudVideoOff()
+      ? 'Uploaded videos stay on the device you add them from.' : 'Uploaded videos are private: only your account can play them.'}`});
+    if (cloudVideoOff() && CFG.storageBucket) items.push({label: 'Try cloud video storage again', icon: 'cloud', run: () => { setCloudVideoOff(false); toast('The next video you upload will try your account again.'); }});
+  } else {
+    items.push({note: canCloud ? 'Saved in this browser only. Sign in to sync across devices.'
+      : 'Saved in this browser only. Open the hosted version to sign in and sync.'});
+    if (canCloud) items.push({label: 'Sign in to sync', icon: 'login', run: () => showGate(true)});
+  }
+  items.push('-', {label: 'Download backup', icon: 'download', run: downloadBackup},
+                  {label: 'Restore from backup', icon: 'restore', run: () => $('#backupPick').click()});
+  if (S.mode === 'cloud') items.push('-', {label: 'Sign out', icon: 'logout', run: signOut});
+  openMenu(e.currentTarget, items);
+});
+
+/* ---------- item actions ---------- */
+let imageFor = null;
+function pickImage(id) { imageFor = id; $('#imgPick').value = ''; $('#imgPick').click(); }
+$('#imgPick').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f || !imageFor) return;
+  const t = await imageThumb(f);
+  if (!t) return toast("That image couldn't be read. Try a JPG or PNG.");
+  patch(imageFor, {thumb: t}); toast('Thumbnail updated');
+});
+function useFrame(id, vid) {
+  try { patch(id, {thumb: toThumb(vid)}); toast('Thumbnail updated'); }
+  catch { toast("This video doesn't allow grabbing a frame. Choose a thumbnail image instead.", 5000); }
+}
+async function retryUpload(id) {
+  const blob = await IDB.get('blobs', id).catch(() => null);
+  if (!blob) return toast("The video file isn't on this device. Upload it from the device you added it on.", 5000);
+  setCloudVideoOff(false);
+  uploadToCloud(id, blob);
+}
+async function removeItem(id) {
+  const it = byId(id); if (!it) return;
+  const k = await ask('Delete this accomplishment?', `"${esc(it.title)}" and its video will be removed from your timeline. This can't be undone.`,
+    [['cancel', 'Cancel'], ['del', 'Delete', 'pri']]);
+  if (k !== 'del') return;
+  const i = S.items.indexOf(it), next = S.items[i + 1] || S.items[i - 1];
+  S.sel = next ? next.id : null;
+  await store.remove(id).catch(e => toast(`Couldn't delete it (${e.code || e.message}).`));
+  IDB.del('blobs', id).catch(() => {});
+  if (it.video && it.video.type === 'cloud') deleteCloudFile(it.video.path);
+  toast('Accomplishment deleted');
+}
+
+/* ---------- ask dialog ---------- */
+function ask(title, html, buttons) {
+  return new Promise(res => {
+    const d = $('#askDlg'); $('#askTitle').textContent = title; $('#askText').innerHTML = html;
+    const box = $('#askBtns');
+    box.innerHTML = buttons.map(([k, l, c]) => `<button type="button" class="btn ${c || ''}" data-k="${k}">${esc(l)}</button>`).join('');
+    let result = null;
+    box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { result = b.dataset.k; d.close(); }));
+    d.addEventListener('close', () => res(result), {once: true});
+    d.showModal(); box.querySelector('button').focus();
+  });
+}
+
+/* ---------- add / edit dialog ---------- */
+const dlg = $('#dlg');
+const D = {mode: 'add', id: null, src: 'file', file: null, fileThumb: '', link: null, linkThumb: '', linkTok: 0, prevUrl: null};
+
+function setSrc(src) {
+  D.src = src;
+  dlg.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.src === src));
+  $('#pFile').hidden = src !== 'file'; $('#pLink').hidden = src !== 'link';
+  $('#eVideo').hidden = true;
+}
+dlg.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { setSrc(b.dataset.src); if (b.dataset.src === 'link') $('#fLink').focus(); }));
+
+function resetDialog() {
+  D.file = null; D.fileThumb = ''; D.link = null; D.linkThumb = ''; D.linkTok++;
+  $('#fFile').value = ''; $('#fLink').value = '';
+  $('#fName').textContent = 'Choose a video'; $('#fHint').textContent = 'or drop it here. MP4 plays on every device.';
+  $('#fPv').innerHTML = I.video; $('#lInfo').hidden = true;
+  $('#eTitle').hidden = true; $('#eVideo').hidden = true;
+  $('#dSave').removeAttribute('aria-busy');
+  setSrc('file');
+}
+function openAdd(file) {
+  closeMenu(); resetDialog();
+  D.mode = 'add'; D.id = null;
+  $('#dlgTitle').textContent = 'Add accomplishment'; $('#dSave').textContent = 'Add accomplishment';
+  $('#fTitle').value = ''; $('#fDate').value = isoDay();
+  $('#dHint').textContent = "Today's date is filled in. Change it if this happened earlier.";
+  $('#vCur').hidden = true;
+  dlg.showModal();
+  if (file) setFile(file);
+  $('#fTitle').focus();
+}
+function openEdit(it) {
+  closeMenu(); resetDialog();
+  D.mode = 'edit'; D.id = it.id;
+  $('#dlgTitle').textContent = 'Edit accomplishment'; $('#dSave').textContent = 'Save changes';
+  $('#fTitle').value = it.title || ''; $('#fDate').value = it.date || isoDay();
+  $('#dHint').textContent = it.addedAt ? `Added ${fmtDay(isoDay(new Date(it.addedAt)))}.` : '';
+  $('#vCur').hidden = !it.video;
+  if (it.video) {
+    $('#cName').textContent = srcName(it.video);
+    $('#cPv').innerHTML = it.thumb ? `<img alt="" src="${esc(it.thumb)}">` : I.video;
+    if (['youtube', 'vimeo', 'drive', 'link'].includes(it.video.type)) setSrc('link');
+  }
+  dlg.showModal();
+  if (!it.video) (D.src === 'file' ? $('#drop') : $('#fLink')).scrollIntoView({block: 'nearest'});
+}
+async function setFile(f) {
+  if (!f) return;
+  if (!/^video\//.test(f.type) && !/\.(mp4|m4v|mov|webm|mkv|avi|3gp)$/i.test(f.name)) {
+    $('#eVideo').textContent = "That file isn't a video. Choose an MP4, MOV or WebM file."; $('#eVideo').hidden = false; return;
+  }
+  setSrc('file'); D.file = f; D.fileThumb = '';
+  $('#fName').textContent = f.name; $('#fHint').textContent = `${fmtSize(f.size)}. Making a thumbnail...`;
+  $('#fPv').innerHTML = I.video;
+  if (!$('#fTitle').value.trim()) $('#fTitle').value = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 140);
+  const url = URL.createObjectURL(f);
+  const t = await grabFrame(url);
+  URL.revokeObjectURL(url);
+  if (D.file !== f) return;
+  D.fileThumb = t;
+  if (t) { $('#fPv').innerHTML = `<img alt="" src="${t}">`; $('#fHint').textContent = `${fmtSize(f.size)}. Click to choose a different video.`; }
+  else $('#fHint').textContent = `${fmtSize(f.size)}. This browser couldn't preview it, so it may not play here. MP4 plays everywhere.`;
+}
+$('#fFile').addEventListener('change', e => setFile(e.target.files[0]));
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); e.stopPropagation(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, () => drop.classList.remove('over')));
+drop.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); hideDropHint(); setFile(e.dataTransfer.files[0]); });
+
+let linkTimer;
+$('#fLink').addEventListener('input', () => { clearTimeout(linkTimer); linkTimer = setTimeout(checkLink, 300); $('#eVideo').hidden = true; });
+async function checkLink() {
+  const raw = $('#fLink').value.trim(), tok = ++D.linkTok;
+  D.link = raw ? parseLink(raw) : null; D.linkThumb = '';
+  if (!D.link) { $('#lInfo').hidden = true; return; }
+  $('#lInfo').hidden = false; $('#lTxt').textContent = srcName(D.link); $('#lPv').innerHTML = I.video;
+  const t = await linkThumb(D.link);
+  if (tok !== D.linkTok) return;
+  D.linkThumb = t;
+  if (t) $('#lPv').innerHTML = `<img alt="" src="${esc(t)}">`;
+}
+
+$('#dCancel').addEventListener('click', () => dlg.close());
+$('#dlgForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const title = $('#fTitle').value.replace(/\s+/g, ' ').trim();
+  const date = isDay($('#fDate').value) ? $('#fDate').value : isoDay();
+  if (!title) { $('#eTitle').textContent = 'Give it a title so you can find it later.'; $('#eTitle').hidden = false; $('#fTitle').focus(); return; }
+  $('#eTitle').hidden = true;
+  const rawLink = $('#fLink').value.trim();
+  const parsed = D.src === 'link' && rawLink ? parseLink(rawLink) : null;
+  if (D.src === 'link' && rawLink && !parsed) {
+    $('#eVideo').textContent = "That doesn't look like a link. Paste the full address, starting with https://"; $('#eVideo').hidden = false; return;
+  }
+  const btn = $('#dSave'); btn.setAttribute('aria-busy', 'true');
+  const old = D.mode === 'edit' ? byId(D.id) : null;
+  const it = old ? {...old} : {id: newId(), addedAt: Date.now(), video: null, thumb: ''};
+  it.title = title; it.date = date; it.updatedAt = Date.now();
+  let file = null;
+  if (D.src === 'file' && D.file) {
+    file = D.file;
+    it.video = {type: 'device', name: file.name, size: file.size, mime: file.type || ''};
+    it.thumb = D.fileThumb || '';
+    try { await IDB.put('blobs', file, it.id); }
+    catch { btn.removeAttribute('aria-busy'); $('#eVideo').textContent = "There isn't enough space in this browser to save the video. Free up space or use a link."; $('#eVideo').hidden = false; return; }
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  } else if (parsed) {
+    const sameAsBefore = old && old.video && sig(old.video) === sig(Object.fromEntries(Object.entries(parsed).filter(([, v]) => v)));
+    if (!sameAsBefore) {
+      it.video = Object.fromEntries(Object.entries(parsed).filter(([, v]) => v));
+      it.thumb = D.link && D.link.url === parsed.url && D.linkThumb ? D.linkThumb : await linkThumb(it.video);
+    }
+  }
+  const replaced = old && old.video && sig(old.video) !== sig(it.video);
+  if (replaced && old.video.type === 'cloud') deleteCloudFile(old.video.path);
+  if (replaced && old.video.type === 'device' && !file) IDB.del('blobs', it.id).catch(() => {});
+  dlg.close();
+  S.sel = it.id; localStorage.setItem('acc.sel', it.id);
+  save(it); // updates the screen right away; the cloud copy catches up in the background
+  requestAnimationFrame(() => scrollToSel(true));
+  toast(old ? 'Changes saved' : 'Accomplishment added');
+  if (file) uploadToCloud(it.id, file);
+});
+
+/* Drop a video anywhere on the page to add it */
+const dropHint = $('#dropHint'); let dragDepth = 0;
+const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+const hideDropHint = () => { dragDepth = 0; dropHint.hidden = true; };
+addEventListener('dragenter', e => { if (!hasFiles(e) || dlg.open || !S.mode) return; dragDepth++; dropHint.hidden = false; });
+addEventListener('dragleave', () => { if (--dragDepth <= 0) hideDropHint(); });
+addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+addEventListener('drop', e => {
+  if (!hasFiles(e)) return; e.preventDefault(); hideDropHint();
+  if (!dlg.open && S.mode) openAdd(e.dataTransfer.files[0]);
+});
+addEventListener('beforeunload', e => { if (S.uploads.size) { e.preventDefault(); e.returnValue = ''; } });
+$('#addBtn').addEventListener('click', () => openAdd());
+
+/* ---------- backups ---------- */
+function downloadBackup() {
+  const data = {app: 'accomplishments', version: 1, exportedAt: new Date().toISOString(), items: S.items};
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'}));
+  a.download = `accomplishments-backup-${isoDay()}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('Backup downloaded: titles, dates and thumbnails. The video files stay where they are.', 6000);
+}
+$('#backupPick').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let items;
+  try { const d = JSON.parse(await f.text()); items = Array.isArray(d) ? d : d.items; if (!Array.isArray(items)) throw 0; }
+  catch { return toast("That file isn't an Accomplishments backup."); }
+  const ok = items.filter(x => x && typeof x.id === 'string' && typeof x.title === 'string' && isDay(x.date));
+  for (const it of ok) await save(it);
+  toast(`Restored ${ok.length} accomplishment${ok.length === 1 ? '' : 's'}`);
+});
+
+/* ---------- sign-in and startup ---------- */
+function showGate(fromLocal) {
+  $('#gate').hidden = false; $('#gErr').hidden = true;
+  $('#gLocal').textContent = fromLocal ? 'Keep using without an account' : 'Use without an account';
+  document.body.classList.remove('booting');
+}
+const authMsg = c => ({
+  'auth/invalid-credential': "That email and password don't match. Try again, or reset your password.",
+  'auth/wrong-password': "That email and password don't match. Try again, or reset your password.",
+  'auth/user-not-found': 'There\'s no account with that email yet. Choose Create account.',
+  'auth/invalid-email': 'Enter a full email address, like you@example.com.',
+  'auth/missing-password': 'Enter your password.',
+  'auth/email-already-in-use': "There's already an account with that email. Sign in instead.",
+  'auth/weak-password': 'Use at least 6 characters for the password.',
+  'auth/unauthorized-domain': "This web address isn't allowed to sign in yet. Add it in Firebase under Authentication, Settings, Authorized domains.",
+  'auth/operation-not-allowed': "That sign-in method isn't turned on in Firebase.",
+  'auth/network-request-failed': "Couldn't reach the sign-in service. Check your connection.",
+  'auth/popup-blocked': 'The sign-in window was blocked. Allow pop-ups for this site and try again.',
+}[c] || `Couldn't sign in (${c}). Try again.`);
+function gateErr(m) { const el = $('#gErr'); el.textContent = m; el.hidden = !m; }
+$('#gGoogle').addEventListener('click', async () => {
+  gateErr('');
+  try { await FB.signInWithPopup(auth, new FB.GoogleAuthProvider()); }
+  catch (e) { if (!/popup-closed|cancelled-popup/.test(e.code)) gateErr(authMsg(e.code)); }
+});
+$('#gForm').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  e.preventDefault(); gateErr('');
+  const em = $('#gEmail').value.trim(), pw = $('#gPw').value, k = b.dataset.k;
+  if (!em) return gateErr('Enter your email address.');
+  try {
+    if (k === 'in') await FB.signInWithEmailAndPassword(auth, em, pw);
+    else if (k === 'new') await FB.createUserWithEmailAndPassword(auth, em, pw);
+    else { await FB.sendPasswordResetEmail(auth, em); gateErr('Password reset email sent. Check your inbox.'); }
+  } catch (err) { gateErr(authMsg(err.code)); }
+});
+$('#gForm').addEventListener('submit', e => e.preventDefault());
+$('#gLocal').addEventListener('click', () => { localStorage.setItem('acc.mode', 'local'); $('#gate').hidden = true; if (S.mode !== 'local') startLocal(); });
+
+function startLocal() {
+  if (store) store.stop();
+  S.mode = 'local'; S.user = null; S.uid = null; store = LocalStore;
+  $('#gate').hidden = true; screenKey = ''; LocalStore.start();
+}
+function startCloud(user) {
+  if (store) store.stop();
+  S.mode = 'cloud'; S.user = user; S.uid = user.uid; S.items = []; S.ready = false; store = CloudStore;
+  localStorage.removeItem('acc.mode');
+  $('#gate').hidden = true; screenKey = ''; scrolledOnce = false; CloudStore.start();
+  offerMove();
+}
+async function signOut() {
+  const k = await ask('Sign out?', 'Your accomplishments stay safe in your account. Sign in again to see them.', [['cancel', 'Cancel'], ['out', 'Sign out', 'pri']]);
+  if (k === 'out') FB.signOut(auth);
+}
+/* Entries made without an account can move into the account after signing in */
+async function offerMove() {
+  const local = await IDB.all('items').catch(() => []);
+  if (!local.length || sessionStorage.getItem('acc.moveAsked')) return;
+  sessionStorage.setItem('acc.moveAsked', '1');
+  const n = local.length;
+  const k = await ask(`Move ${n} accomplishment${n === 1 ? '' : 's'} into your account?`,
+    'You added these in this browser without signing in. Moving them lets you see them on every device.', [['no', 'Not now'], ['yes', 'Move them', 'pri']]);
+  if (k !== 'yes') return;
+  for (const it of local) {
+    await save(it);
+    if (it.video && it.video.type === 'device') { const b = await IDB.get('blobs', it.id).catch(() => null); if (b) uploadToCloud(it.id, b); }
+  }
+  await IDB.clear('items');
+  toast(`Moved ${n} accomplishment${n === 1 ? '' : 's'} into your account`);
+}
+
+function startVideoWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.onmessage = async e => {
+    if (!e.data || e.data.type !== 'acc-token' || !e.ports[0]) return;
+    let token = null;
+    try { if (S.user) token = await S.user.getIdToken(); } catch {}
+    e.ports[0].postMessage({token, bucket: CFG.storageBucket});
+  };
+  navigator.serviceWorker.register('sw.js').catch(err => console.warn('Video worker unavailable; private videos will download before playing', err));
+}
+
+async function boot() {
+  await IDB.open();
+  if (!canCloud) return startLocal();
+  startVideoWorker();
+  try {
+    const app = FB.initializeApp(CFG);
+    auth = FB.getAuth(app);
+    fs = FB.initializeFirestore(app, {ignoreUndefinedProperties: true});
+  } catch (e) { console.warn('Firebase unavailable', e); return startLocal(); }
+  FB.onAuthStateChanged(auth, user => {
+    if (user) { if (S.uid !== user.uid) startCloud(user); return; }
+    if (S.mode === 'cloud') { CloudStore.stop(); S.mode = null; S.items = []; S.user = null; S.uid = null; store = null; frames.forEach(f => f.remove()); frames.clear(); screenKey = ''; }
+    if (localStorage.getItem('acc.mode') === 'local') { if (S.mode !== 'local') startLocal(); }
+    else showGate(false);
+  });
+}
+boot();
+})();
+</script>
+</body>
+</html>
