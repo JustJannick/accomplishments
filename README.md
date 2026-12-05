@@ -1,6 +1,6 @@
 # Accomplishments
 
-Your accomplishments on a timeline, each with its video. The selected one plays on a big screen at the top, and the timeline underneath is a film strip of thumbnails you can scroll through. Click any thumbnail to play it. Titles and dates are editable right on the timeline (or on the big title), and every new accomplishment is dated the day you add it until you change it.
+Your accomplishments on a timeline, each with its video. The selected one plays on a big screen at the top, and the timeline underneath is a film strip of thumbnails you can scroll through. Click any thumbnail to play it. Titles and dates are editable right on the timeline (or on the big title), and every new accomplishment is dated the day you add it until you change it. Each one can also have an audience size (a dropdown: < 5, > 5, > 10, > 20, > 50, > 100, > 200, > 500) and a description, shown together beside the video on wider screens and under the title on phones; click either to change it.
 
 It uses the same Firebase project and sign-in as justTrain, so the same account works for both. Titles, dates and thumbnails sync to all your devices. Video files stay on each device you add them to, so they never leave your devices and nothing costs money.
 
@@ -47,6 +47,8 @@ Each document looks like this:
 
 ```
 title      "Finished the Chicago Marathon"
+audience   "gt500"                 optional: lt5, gt5, gt10, gt20, gt50, gt100, gt200 or gt500 (shown as < 5 ... > 500)
+description "Crossed the finish line on Columbus Drive..."   optional, can be several lines
 date       "2025-10-12"            the date shown on the timeline (defaults to the day it was added)
 addedAt    1764374400000           when it was added (shown as "Added ..." if the date was changed)
 thumb      data:image/jpeg... or an image URL

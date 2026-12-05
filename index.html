@@ -57,8 +57,9 @@ svg{width:18px;height:18px;flex:none}
 .top-actions{display:flex;gap:8px;align-items:center}
 
 /* Stage: the big player and what's playing */
-.stage{display:flex;flex-direction:column;align-items:center;padding:0 var(--gut)}
-.screen-wrap,.now{width:min(100%,1180px,max(360px,calc((100dvh - 450px) * 1.7778)))}
+.stage{padding:0 var(--gut)}
+/* One column under 1000px wide (info under the video); beside it on wider screens */
+.stage-grid{--sw:min(1180px,max(360px,calc((100dvh - 450px) * 1.7778)));display:grid;grid-template-columns:minmax(0,var(--sw));justify-content:center}
 .screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 .screen video,.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}
 .screen .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
@@ -72,14 +73,33 @@ svg{width:18px;height:18px;flex:none}
 .screen.empty{background:transparent;border:1.5px dashed var(--line-2)}
 .screen.empty .screen-msg{background:transparent}
 
-.now{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:14px 0 6px}
-.now-text{flex:1;min-width:0}
-.now-title{display:block;width:calc(100% + 12px);margin:0 -6px;padding:2px 6px;border:0;border-radius:8px;background:transparent;font-size:clamp(22px,3vw,34px);font-weight:750;letter-spacing:-.02em;line-height:1.2;resize:none;overflow:hidden}
+.now{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title ctrl" "meta ctrl" "aud aud" "desc desc";column-gap:16px;padding:14px 0 6px}
+.now-title{grid-area:title;display:block;width:calc(100% + 12px);margin:0 -6px;padding:2px 6px;border:0;border-radius:8px;background:transparent;font-size:clamp(22px,3vw,34px);font-weight:750;letter-spacing:-.02em;line-height:1.2;resize:none;overflow:hidden}
 .now-title:hover{background:rgba(236,230,218,.05)}
 .now-title:focus{background:var(--booth);outline:2px solid var(--edge);outline-offset:0}
-.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:4px;color:var(--dim);font-size:14px}
+.meta{grid-area:meta;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:4px;color:var(--dim);font-size:14px}
 .pos{font-family:var(--code);font-stretch:75%;font-size:12px;color:var(--faint)}
-.now-ctrl{display:flex;gap:4px;padding-top:4px}
+.now-ctrl{grid-area:ctrl;align-self:start;display:flex;gap:4px;padding-top:4px}
+.aud{grid-area:aud;display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--dim)}
+.aud select,select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;background:var(--booth) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A6A4BB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center/14px}
+.aud select{height:34px;padding:0 30px 0 10px;border-radius:8px;border:1px solid var(--line-2);color:var(--paper);font-family:var(--code);font-stretch:75%;font-size:13px}
+.aud select:hover{border-color:var(--edge)}
+.aud select.unset{color:var(--faint)}
+select.inp{padding-right:36px;background-color:var(--ink);background-position:right 12px center;background-size:16px}
+.now-desc{grid-area:desc;display:block;width:calc(100% + 12px);max-width:calc(72ch + 12px);margin:6px -6px 0;padding:6px;border:0;border-radius:8px;background:transparent;color:var(--paper);font-size:16px;line-height:1.6;resize:none;overflow:hidden}
+.now-desc::placeholder{color:var(--faint)}
+.now-desc:hover{background:rgba(236,230,218,.05)}
+.now-desc:focus{background:var(--booth);outline:2px solid var(--edge);outline-offset:0}
+@media (min-width:1000px){
+  .stage-grid{--sw:min(1100px,max(420px,calc((100dvh - 380px) * 1.7778)));grid-template-columns:minmax(0,var(--sw)) minmax(260px,340px);column-gap:32px}
+  .stage-grid.solo{grid-template-columns:minmax(0,var(--sw))}
+  /* the panel takes the video's height; a long description scrolls inside it */
+  .now{contain:size;align-self:stretch;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"title" "meta" "aud" "desc" "ctrl";padding:2px 0 0}
+  .now-title{font-size:clamp(22px,2vw,30px)}
+  .aud{margin-top:16px}
+  .now-desc{height:100%!important;max-width:none;margin-top:8px;overflow:auto}
+  .now-ctrl{margin:8px 0 0 -8px;padding-top:0}
+}
 .now-ctrl .btn[aria-disabled=true]{opacity:.35;pointer-events:none}
 
 /* Dates print like film edge codes, and stay editable */
@@ -140,6 +160,7 @@ dialog::backdrop{background:rgba(8,8,18,.66)}
 .err{margin:0;font-size:13px;color:var(--danger)}
 .inp{height:44px;width:100%;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--ink)}
 .inp:focus{outline:2px solid var(--edge);outline-offset:0;border-color:transparent}
+textarea.inp{height:auto;min-height:92px;padding:10px 12px;line-height:1.5;resize:vertical}
 .seg{display:inline-flex;align-self:flex-start;gap:3px;padding:3px;border:1px solid var(--line-2);border-radius:10px}
 .seg button{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--dim);font-size:14px;font-weight:600}
 .seg button svg{width:16px;height:16px}
@@ -180,11 +201,10 @@ body.booting main,body.booting .top-actions{visibility:hidden}
 @media (max-width:640px){
   :root{--fw:160px}
   .btn .lg{display:none}.btn .sm{display:inline}
-  .top{padding-top:10px;padding-bottom:10px}
+  .top{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px}
   .screen{border-radius:10px}
-  .now{flex-direction:column;align-items:stretch;gap:0}
-  .meta{min-height:40px;padding-right:128px}
-  .now-ctrl{align-self:flex-end;margin-top:-40px;padding-top:0}
+  .now{grid-template-areas:"title title" "meta ctrl" "aud aud" "desc desc";column-gap:8px}
+  .now-ctrl{align-self:center;padding-top:0}
   .reel{padding-top:14px}
   .pv{width:104px}
   .dlg-body{padding:20px 18px 4px}.dlg-foot{padding:12px 18px 18px}
@@ -204,20 +224,22 @@ body.booting main,body.booting .top-actions{visibility:hidden}
 
 <main>
   <section class="stage" aria-label="Now playing">
-    <div class="screen-wrap"><div class="screen" id="screen"></div></div>
-    <div class="now" id="now" hidden>
-      <div class="now-text">
+    <div class="stage-grid solo" id="stageGrid">
+      <div class="screen-wrap"><div class="screen" id="screen"></div></div>
+      <div class="now" id="now" hidden>
         <textarea class="now-title" id="nowTitle" rows="1" maxlength="140" aria-label="Title"></textarea>
         <div class="meta">
           <span class="dwrap"><button class="datebtn" id="nowDateBtn" type="button"><span></span></button><input class="dinput" id="nowDate" type="date" tabindex="-1" aria-hidden="true"></span>
           <span id="nowAdded"></span>
           <span class="pos" id="nowPos"></span>
         </div>
-      </div>
-      <div class="now-ctrl">
-        <button class="btn icon quiet" id="prevBtn" type="button" aria-label="Previous accomplishment" data-i="left"></button>
-        <button class="btn icon quiet" id="nextBtn" type="button" aria-label="Next accomplishment" data-i="right"></button>
-        <button class="btn icon quiet" id="moreBtn" type="button" aria-label="More options" aria-haspopup="menu" data-i="more"></button>
+        <div class="now-ctrl">
+          <button class="btn icon quiet" id="prevBtn" type="button" aria-label="Previous accomplishment" data-i="left"></button>
+          <button class="btn icon quiet" id="nextBtn" type="button" aria-label="Next accomplishment" data-i="right"></button>
+          <button class="btn icon quiet" id="moreBtn" type="button" aria-label="More options" aria-haspopup="menu" data-i="more"></button>
+        </div>
+        <label class="aud"><span>Audience size</span><select id="nowAud"></select></label>
+        <textarea class="now-desc" id="nowDesc" rows="1" maxlength="4000" placeholder="Add a description" aria-label="Description"></textarea>
       </div>
     </div>
   </section>
@@ -256,6 +278,14 @@ body.booting main,body.booting .top-actions{visibility:hidden}
         <label for="fTitle">Title</label>
         <input class="inp" id="fTitle" type="text" maxlength="140" placeholder="Ran my first half marathon" autocomplete="off">
         <p class="err" id="eTitle" hidden></p>
+      </div>
+      <div class="field">
+        <label for="fAud">Audience size <span class="hint" style="font-weight:400">(optional)</span></label>
+        <select class="inp" id="fAud"></select>
+      </div>
+      <div class="field">
+        <label for="fDesc">Description <span class="hint" style="font-weight:400">(optional)</span></label>
+        <textarea class="inp" id="fDesc" rows="3" maxlength="4000" placeholder="What it took, who was there, how it felt"></textarea>
       </div>
       <div class="field">
         <span class="lbl" id="vLbl">Video</span>
@@ -343,7 +373,12 @@ const dayOf = s => { const [y, m, d] = s.split('-').map(Number); return new Date
 const fmtDay = s => isDay(s) ? dayOf(s).toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'}) : '';
 const newId = () => (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : Date.now().toString(36) + Math.random().toString(36).slice(2)).slice(0, 20);
 const fmtSize = b => b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? Math.round(b / 1e6) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
-const typing = el => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+const typing = el => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+
+/* Audience size choices: stored by key, shown by label */
+const AUDIENCE = [['lt5', '< 5'], ['gt5', '> 5'], ['gt10', '> 10'], ['gt20', '> 20'], ['gt50', '> 50'], ['gt100', '> 100'], ['gt200', '> 200'], ['gt500', '> 500']];
+const audKey = k => AUDIENCE.some(a => a[0] === k) ? k : '';
+document.querySelectorAll('#nowAud, #fAud').forEach(sel => { sel.innerHTML = '<option value="">Not set</option>' + AUDIENCE.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join(''); });
 
 let toastTimer;
 function toast(msg, ms = 3400) {
@@ -659,8 +694,10 @@ let screenKey = '', objUrl = null, playToken = 0;
 
 function renderNow() {
   const it = selItem(), now = $('#now');
-  now.hidden = !it; if (!it) return;
+  now.hidden = !it; $('#stageGrid').classList.toggle('solo', !it); if (!it) return;
   const t = $('#nowTitle'); if (document.activeElement !== t) t.value = it.title || '';
+  const d = $('#nowDesc'); if (document.activeElement !== d) d.value = it.description || '';
+  const a = $('#nowAud'); a.value = audKey(it.audience); a.classList.toggle('unset', !a.value);
   fitTitle();
   $('#nowDateBtn span').textContent = fmtDay(it.date);
   $('#nowDateBtn').setAttribute('aria-label', `Date: ${fmtDay(it.date)}. Change date`);
@@ -673,7 +710,10 @@ function renderNow() {
   $('#prevBtn').setAttribute('aria-disabled', i <= 0); $('#nextBtn').setAttribute('aria-disabled', i >= S.items.length - 1);
 }
 
-function fitTitle() { const t = $('#nowTitle'); if ($('#now').hidden) return; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+function fitTitle() {
+  if ($('#now').hidden) return;
+  for (const t of [$('#nowTitle'), $('#nowDesc')]) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+}
 addEventListener('resize', fitTitle);
 if (document.fonts) { document.fonts.ready.then(fitTitle); document.fonts.addEventListener('loadingdone', fitTitle); }
 
@@ -812,6 +852,20 @@ function step(d) {
 
 /* Big title + date in the now panel */
 wireTitle($('#nowTitle'), () => S.sel);
+$('#nowAud').addEventListener('change', e => { e.target.classList.toggle('unset', !e.target.value); if (S.sel) patch(S.sel, {audience: e.target.value}); });
+
+/* Description: Enter makes a new line; it saves when you click away (or Ctrl/Cmd+Enter); Esc undoes */
+const nowDesc = $('#nowDesc');
+nowDesc.addEventListener('input', fitTitle);
+nowDesc.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); nowDesc.blur(); }
+  if (e.key === 'Escape') { const it = selItem(); nowDesc.value = it ? it.description || '' : ''; fitTitle(); nowDesc.blur(); }
+});
+nowDesc.addEventListener('blur', () => {
+  const it = selItem(); if (!it) return;
+  const v = nowDesc.value.replace(/[ \t]+$/gm, '').trim();
+  if (v !== (it.description || '')) patch(it.id, {description: v});
+});
 wireDate($('#nowDateBtn'), $('#nowDate'), () => S.sel);
 $('#nowTitle').addEventListener('input', e => { fitTitle(); const f = frames.get(S.sel); if (f) f.querySelector('.ftitle').value = e.target.value; });
 $('#prevBtn').addEventListener('click', () => step(-1));
@@ -980,7 +1034,7 @@ function openAdd(file) {
   closeMenu(); resetDialog();
   D.mode = 'add'; D.id = null;
   $('#dlgTitle').textContent = 'Add accomplishment'; $('#dSave').textContent = 'Add accomplishment';
-  $('#fTitle').value = ''; $('#fDate').value = isoDay();
+  $('#fTitle').value = ''; $('#fAud').value = ''; $('#fDesc').value = ''; $('#fDate').value = isoDay();
   $('#dHint').textContent = "Today's date is filled in. Change it if this happened earlier.";
   $('#vCur').hidden = true;
   dlg.showModal();
@@ -991,7 +1045,7 @@ function openEdit(it) {
   closeMenu(); resetDialog();
   D.mode = 'edit'; D.id = it.id;
   $('#dlgTitle').textContent = 'Edit accomplishment'; $('#dSave').textContent = 'Save changes';
-  $('#fTitle').value = it.title || ''; $('#fDate').value = it.date || isoDay();
+  $('#fTitle').value = it.title || ''; $('#fAud').value = audKey(it.audience); $('#fDesc').value = it.description || ''; $('#fDate').value = it.date || isoDay();
   $('#dHint').textContent = it.addedAt ? `Added ${fmtDay(isoDay(new Date(it.addedAt)))}.` : '';
   $('#vCur').hidden = !it.video;
   if (it.video) {
@@ -1053,7 +1107,7 @@ $('#dlgForm').addEventListener('submit', async e => {
   const btn = $('#dSave'); btn.setAttribute('aria-busy', 'true');
   const old = D.mode === 'edit' ? byId(D.id) : null;
   const it = old ? {...old} : {id: newId(), addedAt: Date.now(), video: null, thumb: ''};
-  it.title = title; it.date = date; it.updatedAt = Date.now();
+  it.title = title; it.date = date; it.audience = $('#fAud').value; it.description = $('#fDesc').value.trim(); it.updatedAt = Date.now();
   let file = null;
   if (D.src === 'file' && D.file) {
     file = D.file;
