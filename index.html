@@ -7,6 +7,12 @@
 <meta name="description" content="Your accomplishments on a timeline, each with its video.">
 <meta name="theme-color" content="#1A1B2E">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Accomplishments">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Fonts are stored with the app (SIL Open Font License, see the fonts folder) */
@@ -45,7 +51,7 @@ svg{width:18px;height:18px;flex:none}
 .btn .sm{display:none}
 
 /* Header */
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px var(--gut)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(14px,env(safe-area-inset-top)) max(var(--gut),env(safe-area-inset-right)) 14px max(var(--gut),env(safe-area-inset-left))}
 .brand{margin:0;font-size:18px;font-weight:750;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
 .brand img{width:28px;height:28px}
 .top-actions{display:flex;gap:8px;align-items:center}
@@ -85,7 +91,7 @@ svg{width:18px;height:18px;flex:none}
 .dinput{position:absolute;left:0;bottom:0;width:100%;height:100%;opacity:0;pointer-events:none;border:0;padding:0}
 
 /* The reel: a horizontal film strip of accomplishments */
-.reel{margin-top:auto;padding:22px 0 26px}
+.reel{margin-top:auto;padding:22px 0 calc(26px + env(safe-area-inset-bottom))}
 .strip{display:flex;overflow-x:auto;padding:0 var(--gut) 10px;scroll-snap-type:x proximity;scroll-padding:0 var(--gut);scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
 .frame{flex:0 0 var(--fw);width:var(--fw);scroll-snap-align:center;display:flex;flex-direction:column}
 .yr{height:24px;padding-left:2px;font-family:var(--code);font-stretch:75%;font-size:12px;color:var(--dim);white-space:nowrap}
@@ -223,7 +229,7 @@ body.booting main,body.booting .top-actions{visibility:hidden}
 <section class="gate" id="gate" hidden aria-labelledby="gateTitle">
   <div class="gate-card">
     <h1 class="brand" id="gateTitle"><img src="icon.svg" alt="">Accomplishments</h1>
-    <p>Sign in to keep your accomplishments and their videos in sync on every device. It's the same account you use for justTrain.</p>
+    <p>Sign in to see your accomplishments on every device. It's the same account you use for justTrain.</p>
     <button class="btn pri" id="gGoogle" type="button">Sign in with Google</button>
     <div class="or">or use email</div>
     <form id="gForm" novalidate>
@@ -294,6 +300,7 @@ body.booting main,body.booting .top-actions{visibility:hidden}
 <div class="drophint" id="dropHint" hidden>Drop the video to add an accomplishment</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input class="vh" id="imgPick" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+<input class="vh" id="attachPick" type="file" accept="video/*" tabindex="-1" aria-hidden="true">
 <input class="vh" id="backupPick" type="file" accept="application/json,.json" tabindex="-1" aria-hidden="true">
 
 <script src="config.js"></script>
@@ -366,13 +373,19 @@ const IDB = {
   get(s, k) { return this.mem ? Promise.resolve(this.mem[s].get(k)) : this.run(s, 'readonly', o => o.get(k)); },
   put(s, v, k) { if (this.mem) { this.mem[s].set(k ?? v.id, v); return Promise.resolve(); } return this.run(s, 'readwrite', o => k === undefined ? o.put(v) : o.put(v, k)); },
   del(s, k) { if (this.mem) { this.mem[s].delete(k); return Promise.resolve(); } return this.run(s, 'readwrite', o => o.delete(k)); },
+  keys(s) { return this.mem ? Promise.resolve([...this.mem[s].keys()]) : this.run(s, 'readonly', o => o.getAllKeys()); },
   clear(s) { if (this.mem) { this.mem[s].clear(); return Promise.resolve(); } return this.run(s, 'readwrite', o => o.clear()); },
 };
 
+/* Video files on this device, by accomplishment id */
+async function putBlob(id, file) { await IDB.put('blobs', file, id); S.here.add(id); }
+function delBlob(id) { S.here.delete(id); return IDB.del('blobs', id).catch(() => {}); }
+
 /* ---------- app state ---------- */
-const S = {mode: null, user: null, uid: null, items: [], sel: localStorage.getItem('acc.sel'), uploads: new Map(), ready: false};
+const S = {mode: null, user: null, uid: null, items: [], sel: localStorage.getItem('acc.sel'), uploads: new Map(), here: new Set(), ready: false};
 const CFG = window.FIREBASE_CONFIG || null;
 const canCloud = !!(CFG && window.FB && /^https?:$/.test(location.protocol));
+const cloudVideos = canCloud && window.CLOUD_VIDEOS === true && !!CFG.storageBucket;
 let auth = null, fs = null, store = null;
 
 const sortItems = a => a.sort((x, y) => (x.date || '').localeCompare(y.date || '') || (x.addedAt || 0) - (y.addedAt || 0));
@@ -519,7 +532,7 @@ async function deleteCloudFile(path) {
   try { const t = await S.user.getIdToken(); await fetch(`${storageBase()}/${encodeURIComponent(path)}`, {method: 'DELETE', headers: {Authorization: 'Firebase ' + t}}); } catch {}
 }
 async function uploadToCloud(id, file) {
-  if (S.mode !== 'cloud' || !S.user || !CFG.storageBucket || cloudVideoOff() || S.uploads.has(id)) return;
+  if (!cloudVideos || S.mode !== 'cloud' || !S.user || cloudVideoOff() || S.uploads.has(id)) return;
   const safe = (file.name || 'video').replace(/[^\w.\-]+/g, '_').slice(-80);
   const path = `users/${S.uid}/milestones/${id}/${Date.now()}-${safe}`;
   S.uploads.set(id, 0); renderStrip();
@@ -532,7 +545,7 @@ async function uploadToCloud(id, file) {
     // Entry deleted, or its video replaced, while uploading: throw this copy away.
     if (!cur || !cur.video || cur.video.type !== 'device' || cur.video.size !== file.size) { deleteCloudFile(path); return; }
     await store.put({...cur, video: {type: 'cloud', path, name: cur.video.name, size: file.size, mime: file.type || ''}, updatedAt: Date.now()});
-    IDB.del('blobs', id).catch(() => {});
+    delBlob(id);
     toast('Video uploaded. Only you can watch it, on any device you sign in on.', 4500);
   } catch (e) {
     if (e.status === 0 && !navigator.onLine) toast("You're offline, so the video stays on this device for now. Upload it later from the menu.", 6000);
@@ -593,7 +606,7 @@ function renderStrip() {
     let b = '', playing = false;
     if (S.uploads.has(it.id)) b = `Uploading ${S.uploads.get(it.id)}%`;
     else if (!it.video) b = 'No video yet';
-    else if (S.mode === 'cloud' && it.video.type === 'device') b = 'On one device';
+    else if (it.video.type === 'device' && !S.here.has(it.id)) b = 'Not on this device';
     else if (on) { b = 'Now showing'; playing = true; }
     badge.textContent = b; badge.hidden = !b; badge.classList.toggle('playing', playing);
     el.querySelector('.datebtn span').textContent = fmtDay(it.date);
@@ -719,10 +732,8 @@ async function startPlayback(it) {
     if (token !== playToken) return;
     if (!blob) {
       delete screen.dataset.playing;
-      return screenMessage('This video is on another device', S.mode === 'cloud'
-        ? "It was added on a device where it couldn't be uploaded. Open Accomplishments there to upload it, or attach the video again here."
-        : 'It isn\'t saved in this browser. Attach the video again to watch it here.',
-        `<button class="btn pri" type="button" data-act="edit">${I.video}Attach video</button>`);
+      return screenMessage("This video isn't on this device yet", 'Videos are kept on each device you add them to. To watch this one here too, attach the same video file on this device.',
+        `<button class="btn pri" type="button" data-act="attach">${I.upload}Attach video file</button>`);
     }
     src = objUrl = URL.createObjectURL(blob);
   }
@@ -778,6 +789,7 @@ screen.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   if (a.dataset.act === 'add') openAdd();
   if (a.dataset.act === 'edit') { const it = selItem(); if (it) openEdit(it); }
+  if (a.dataset.act === 'attach' && S.sel) pickAttach(S.sel);
 });
 
 let scrolledOnce = false;
@@ -851,7 +863,9 @@ $('#moreBtn').addEventListener('click', e => {
   const items = [{label: v ? 'Change video' : 'Add video', icon: 'video', run: () => openEdit(it)},
                  {label: 'Choose thumbnail image', icon: 'image', run: () => pickImage(it.id)}];
   if (vid && vid.readyState >= 2) items.push({label: 'Use this frame as thumbnail', icon: 'frame', run: () => useFrame(it.id, vid)});
-  if (v && v.type === 'device' && S.mode === 'cloud' && CFG.storageBucket && !S.uploads.has(it.id))
+  if (v && v.type === 'device' && !S.here.has(it.id))
+    items.push({label: 'Attach video file on this device', icon: 'upload', run: () => pickAttach(it.id)});
+  if (v && v.type === 'device' && S.here.has(it.id) && cloudVideos && S.mode === 'cloud' && !S.uploads.has(it.id))
     items.push({label: 'Upload video to your account', icon: 'cloud', run: () => retryUpload(it.id)});
   if (openUrl(v)) items.push({label: 'Open video in new tab', icon: 'ext', run: () => window.open(openUrl(v), '_blank', 'noopener')});
   items.push('-', {label: 'Delete accomplishment', icon: 'trash', cls: 'danger', run: () => removeItem(it.id)});
@@ -862,9 +876,9 @@ $('#acctBtn').addEventListener('click', e => {
   if (menuAnchor === e.currentTarget) return closeMenu();
   const items = [];
   if (S.mode === 'cloud') {
-    items.push({note: `Signed in as <b>${esc(S.user.email || S.user.displayName || 'you')}</b>.<br>${cloudVideoOff()
-      ? 'Uploaded videos stay on the device you add them from.' : 'Uploaded videos are private: only your account can play them.'}`});
-    if (cloudVideoOff() && CFG.storageBucket) items.push({label: 'Try cloud video storage again', icon: 'cloud', run: () => { setCloudVideoOff(false); toast('The next video you upload will try your account again.'); }});
+    items.push({note: `Signed in as <b>${esc(S.user.email || S.user.displayName || 'you')}</b>.<br>${!cloudVideos || cloudVideoOff()
+      ? 'Titles, dates and thumbnails sync to all your devices. Video files stay on each device you add them to.' : 'Uploaded videos are private: only your account can play them.'}`});
+    if (cloudVideos && cloudVideoOff()) items.push({label: 'Try cloud video storage again', icon: 'cloud', run: () => { setCloudVideoOff(false); toast('The next video you upload will try your account again.'); }});
   } else {
     items.push({note: canCloud ? 'Saved in this browser only. Sign in to sync across devices.'
       : 'Saved in this browser only. Open the hosted version to sign in and sync.'});
@@ -903,9 +917,29 @@ async function removeItem(id) {
   const i = S.items.indexOf(it), next = S.items[i + 1] || S.items[i - 1];
   S.sel = next ? next.id : null;
   await store.remove(id).catch(e => toast(`Couldn't delete it (${e.code || e.message}).`));
-  IDB.del('blobs', id).catch(() => {});
+  delBlob(id);
   if (it.video && it.video.type === 'cloud') deleteCloudFile(it.video.path);
   toast('Accomplishment deleted');
+}
+
+let attachFor = null;
+function pickAttach(id) { attachFor = id; $('#attachPick').value = ''; $('#attachPick').click(); }
+$('#attachPick').addEventListener('change', e => { const f = e.target.files[0]; if (f && attachFor) attachHere(attachFor, f); });
+async function attachHere(id, file) {
+  const it = byId(id); if (!it) return;
+  if (!/^video\//.test(file.type) && !/\.(mp4|m4v|mov|webm|mkv|avi|3gp)$/i.test(file.name)) return toast("That file isn't a video. Choose an MP4, MOV or WebM file.");
+  try { await putBlob(id, file); }
+  catch { return toast("There isn't enough space in this browser to save the video."); }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  const same = it.video && it.video.type === 'device' && it.video.size === file.size;
+  if (!it.video || it.video.type !== 'device' || !it.thumb) {
+    const url = URL.createObjectURL(file), thumb = await grabFrame(url); URL.revokeObjectURL(url);
+    const cur = byId(id) || it;
+    save({...cur, video: cur.video && cur.video.type === 'device' ? cur.video : {type: 'device', name: file.name, size: file.size, mime: file.type || ''},
+          thumb: cur.thumb || thumb, updatedAt: Date.now()});
+  }
+  toast(same || !it.video ? 'Video attached on this device' : "Attached. It's a different file from the one on your other device, which keeps its own copy.", 5000);
+  if (S.sel === id) { screenKey = ''; renderStrip(); renderScreen(true); } else select(id, true);
 }
 
 /* ---------- ask dialog ---------- */
@@ -1025,7 +1059,7 @@ $('#dlgForm').addEventListener('submit', async e => {
     file = D.file;
     it.video = {type: 'device', name: file.name, size: file.size, mime: file.type || ''};
     it.thumb = D.fileThumb || '';
-    try { await IDB.put('blobs', file, it.id); }
+    try { await putBlob(it.id, file); }
     catch { btn.removeAttribute('aria-busy'); $('#eVideo').textContent = "There isn't enough space in this browser to save the video. Free up space or use a link."; $('#eVideo').hidden = false; return; }
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   } else if (parsed) {
@@ -1037,12 +1071,12 @@ $('#dlgForm').addEventListener('submit', async e => {
   }
   const replaced = old && old.video && sig(old.video) !== sig(it.video);
   if (replaced && old.video.type === 'cloud') deleteCloudFile(old.video.path);
-  if (replaced && old.video.type === 'device' && !file) IDB.del('blobs', it.id).catch(() => {});
+  if (replaced && old.video.type === 'device' && !file) delBlob(it.id);
   dlg.close();
   S.sel = it.id; localStorage.setItem('acc.sel', it.id);
   save(it); // updates the screen right away; the cloud copy catches up in the background
   requestAnimationFrame(() => scrollToSel(true));
-  toast(old ? 'Changes saved' : 'Accomplishment added');
+  toast(old ? 'Changes saved' : file && !cloudVideos && S.mode === 'cloud' ? 'Accomplishment added. The video is kept on this device.' : 'Accomplishment added', 4000);
   if (file) uploadToCloud(it.id, file);
 });
 
@@ -1164,8 +1198,9 @@ function startVideoWorker() {
 
 async function boot() {
   await IDB.open();
+  S.here = new Set(await IDB.keys('blobs').catch(() => []));
   if (!canCloud) return startLocal();
-  startVideoWorker();
+  if (cloudVideos) startVideoWorker();
   try {
     const app = FB.initializeApp(CFG);
     auth = FB.getAuth(app);
