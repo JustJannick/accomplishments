@@ -71,6 +71,13 @@ svg{width:18px;height:18px;flex:none}
 .screen-msg p{margin:0 0 6px;max-width:46ch;font-size:15px}
 .screen-msg a{color:var(--edge)}
 .screen.empty{background:transparent;border:1.5px dashed var(--line-2)}
+/* Pictures play as a slideshow in the big screen */
+.gallery{position:absolute;inset:0;background:#000;touch-action:pan-y;user-select:none}
+.gallery .gpic{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:rgba(10,10,18,.62);color:var(--paper);display:grid;place-items:center}
+.gnav:hover{background:rgba(10,10,18,.85)}
+.gnav.prev{left:12px}.gnav.next{right:12px}
+.gcount{position:absolute;right:12px;bottom:10px;padding:2px 8px;border-radius:4px;background:rgba(10,10,18,.72);font-family:var(--code);font-stretch:75%;font-size:12px}
 .screen.empty .screen-msg{background:transparent}
 
 .now{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title ctrl" "meta ctrl" "aud aud" "desc desc";column-gap:16px;padding:14px 0 6px}
@@ -173,6 +180,16 @@ textarea.inp{height:auto;min-height:92px;padding:10px 12px;line-height:1.5;resiz
 .pv{flex:none;display:grid;place-items:center;width:128px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#0E0E14;color:var(--faint)}
 .pv img{width:100%;height:100%;object-fit:cover}
 .pv svg{width:24px;height:24px}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.pic{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#0E0E14}
+.pic img{display:block;width:100%;height:100%;object-fit:cover}
+.pic .wait{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,10,18,.6);color:var(--dim);font-size:11px}
+.pic-x{position:absolute;top:4px;right:4px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(10,10,18,.78);color:var(--paper);display:grid;place-items:center}
+.pic-x svg{width:14px;height:14px}
+.pic-first{position:absolute;left:4px;bottom:4px;padding:1px 5px;border-radius:3px;background:var(--edge);color:var(--edge-ink);font-family:var(--code);font-stretch:75%;font-size:10px}
+.pic-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:1;border:1.5px dashed var(--line-2);border-radius:8px;color:var(--dim);font-size:12px;font-weight:600;text-align:center;cursor:pointer}
+.pic-add:hover,.pics.over .pic-add,#pPics:focus-within .pic-add{border-color:var(--edge);color:var(--paper)}
+.pic-add svg{width:20px;height:20px}
 .cur,.linkinfo{display:flex;align-items:center;gap:14px;padding:10px;border-radius:12px;background:var(--ink)}
 .cur-name{font-weight:600;overflow-wrap:anywhere}
 .ask-body p{margin:0;color:var(--dim)}
@@ -288,11 +305,12 @@ body.booting main,body.booting .top-actions{visibility:hidden}
         <textarea class="inp" id="fDesc" rows="3" maxlength="4000" placeholder="What it took, who was there, how it felt"></textarea>
       </div>
       <div class="field">
-        <span class="lbl" id="vLbl">Video</span>
+        <span class="lbl" id="vLbl">Video or pictures</span>
         <div class="cur" id="vCur" hidden><div class="pv" id="cPv"></div><div><div class="cur-name" id="cName"></div><p class="hint">Keep it, or choose a new one below.</p></div></div>
         <div class="seg" role="group" aria-labelledby="vLbl">
-          <button type="button" data-src="file" aria-pressed="true" data-i="upload">Upload a file</button>
+          <button type="button" data-src="file" aria-pressed="true" data-i="upload">Upload a video</button>
           <button type="button" data-src="link" aria-pressed="false" data-i="link">Paste a link</button>
+          <button type="button" data-src="pics" aria-pressed="false" data-i="image">Add pictures</button>
         </div>
         <div id="pFile">
           <label class="drop" id="drop">
@@ -305,6 +323,11 @@ body.booting main,body.booting .top-actions{visibility:hidden}
           <input class="inp" id="fLink" type="url" inputmode="url" placeholder="https://youtu.be/..." autocomplete="off" aria-label="Video link">
           <div class="linkinfo" id="lInfo" hidden style="margin-top:10px"><span class="pv" id="lPv"></span><span id="lTxt"></span></div>
           <p class="hint" style="margin-top:8px">YouTube, Vimeo, Google Drive, or a direct link to a video file. A linked video is only as private as its settings on that site: anyone with an unlisted YouTube link can watch it. For videos only you can see, upload the file.</p>
+        </div>
+        <div id="pPics" hidden>
+          <input class="vh" id="fPics" type="file" accept="image/*" multiple>
+          <div class="pics" id="picList"></div>
+          <p class="hint" id="picHint" style="margin-top:8px"></p>
         </div>
         <p class="err" id="eVideo" hidden></p>
       </div>
@@ -327,7 +350,7 @@ body.booting main,body.booting .top-actions{visibility:hidden}
 </dialog>
 
 <div class="menu" id="menu" role="menu" hidden></div>
-<div class="drophint" id="dropHint" hidden>Drop the video to add an accomplishment</div>
+<div class="drophint" id="dropHint" hidden>Drop a video or pictures to add an accomplishment</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input class="vh" id="imgPick" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
 <input class="vh" id="attachPick" type="file" accept="video/*" tabindex="-1" aria-hidden="true">
@@ -362,6 +385,7 @@ const I = {
   restore: svg('<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>'),
   logout: svg('<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/>'),
   cloud: svg('<path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.5A3.8 3.8 0 0 1 17.5 18z"/><path d="M12 16v-5M9.8 13 12 10.8l2.2 2.2"/>'),
+  x: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
   login: svg('<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5"/><path d="M14 8l4 4-4 4M18 12H8"/>'),
 };
 document.querySelectorAll('[data-i]').forEach(el => el.insertAdjacentHTML('afterbegin', I[el.dataset.i]));
@@ -392,11 +416,16 @@ const IDB = {
   async open() {
     try {
       this.db = await new Promise((res, rej) => {
-        const r = indexedDB.open('accomplishments', 1);
-        r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('items', {keyPath: 'id'}); d.createObjectStore('blobs'); };
+        const r = indexedDB.open('accomplishments', 2);
+        r.onupgradeneeded = () => {
+          const d = r.result;
+          if (!d.objectStoreNames.contains('items')) d.createObjectStore('items', {keyPath: 'id'});
+          if (!d.objectStoreNames.contains('blobs')) d.createObjectStore('blobs');
+          if (!d.objectStoreNames.contains('pics')) d.createObjectStore('pics');
+        };
         r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked'));
       });
-    } catch (e) { console.warn('IndexedDB unavailable, keeping data in memory', e); this.mem = {items: new Map(), blobs: new Map()}; }
+    } catch (e) { console.warn('IndexedDB unavailable, keeping data in memory', e); this.mem = {items: new Map(), blobs: new Map(), pics: new Map()}; }
   },
   run(store, mode, fn) {
     return new Promise((res, rej) => {
@@ -415,6 +444,57 @@ const IDB = {
 /* Video files on this device, by accomplishment id */
 async function putBlob(id, file) { await IDB.put('blobs', file, id); S.here.add(id); }
 function delBlob(id) { S.here.delete(id); return IDB.del('blobs', id).catch(() => {}); }
+
+/* ---------- pictures ----------
+   Each picture is resized to a JPEG of at most ~650 KB. Signed in, it's saved as its own small
+   document under the accomplishment (users/{uid}/milestones/{id}/pictures/{pid}), so pictures
+   sync to all your devices, privately and within the free plan. Otherwise they stay in this browser. */
+const MAX_PICS = 12;
+const picCache = new Map();
+const picKey = (id, pid) => id + '/' + pid;
+const Pics = {
+  ref(id, pid) { return FB.doc(fs, 'users', S.uid, 'milestones', id, 'pictures', pid); },
+  async get(id, pid) {
+    const k = picKey(id, pid);
+    if (picCache.has(k)) return picCache.get(k);
+    let url = null;
+    if (S.mode === 'cloud') { const snap = await FB.getDoc(this.ref(id, pid)); url = snap.exists() ? snap.data().data : null; }
+    else url = (await IDB.get('pics', k)) || null;
+    if (url) picCache.set(k, url);
+    return url;
+  },
+  async put(id, pid, url) {
+    picCache.set(picKey(id, pid), url);
+    if (S.mode === 'cloud') FB.setDoc(this.ref(id, pid), {data: url, savedAt: Date.now()}).catch(e => toast(`A picture couldn't be saved (${e.code || e.message}).`, 6000));
+    else await IDB.put('pics', url, picKey(id, pid));
+  },
+  remove(id, pid) {
+    picCache.delete(picKey(id, pid));
+    if (S.mode === 'cloud') return FB.deleteDoc(this.ref(id, pid)).catch(() => {});
+    return IDB.del('pics', picKey(id, pid)).catch(() => {});
+  },
+};
+const isImageFile = f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif|avif)$/i.test(f.name);
+const isVideoFile = f => /^video\//.test(f.type) || /\.(mp4|m4v|mov|webm|mkv|avi|3gp)$/i.test(f.name);
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+async function compressPicture(file) {
+  const src = URL.createObjectURL(file);
+  try {
+    const img = await loadImg(src), w = img.naturalWidth, h = img.naturalHeight;
+    let out = '';
+    for (const [max, q] of [[1600, .82], [1600, .7], [1280, .7], [1024, .65], [800, .6]]) {
+      const k = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas');
+      c.width = Math.round(w * k); c.height = Math.round(h * k);
+      const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      out = c.toDataURL('image/jpeg', q);
+      if (out.length < 880000) break; // stays under Firestore's 1 MB document limit
+    }
+    return out;
+  } catch { return ''; } finally { URL.revokeObjectURL(src); }
+}
+async function thumbFromUrl(u) { try { return toThumb(await loadImg(u)); } catch { return ''; } }
+const nPics = v => (v && v.pics ? v.pics.length : 0);
+const picsLabel = n => `${n} picture${n === 1 ? '' : 's'}`;
 
 /* ---------- app state ---------- */
 const S = {mode: null, user: null, uid: null, items: [], sel: localStorage.getItem('acc.sel'), uploads: new Map(), here: new Set(), ready: false};
@@ -482,10 +562,10 @@ function parseLink(raw) {
   }
   return {type: 'link', url: u.href};
 }
-const srcName = v => !v ? 'No video' : v.type === 'youtube' ? 'YouTube video' : v.type === 'vimeo' ? 'Vimeo video'
+const srcName = v => !v ? 'No video' : v.type === 'pictures' ? picsLabel(nPics(v)) : v.type === 'youtube' ? 'YouTube video' : v.type === 'vimeo' ? 'Vimeo video'
   : v.type === 'drive' ? 'Google Drive video' : v.type === 'link' ? 'Video link' : (v.name || 'Uploaded video') + (v.size ? ` (${fmtSize(v.size)})` : '');
 const openUrl = v => !v ? '' : v.type === 'youtube' ? `https://youtu.be/${v.id}` : v.type === 'drive' ? `https://drive.google.com/file/d/${v.id}/view` : v.type === 'link' ? v.url : '';
-const sig = v => v ? [v.type, v.id, v.hash, v.url, v.name, v.size].join('|') : 'none';
+const sig = v => v ? [v.type, v.id, v.hash, v.url, v.name, v.size, (v.pics || []).join(',')].join('|') : 'none';
 
 /* Draw a video frame or image into a 16:9 thumbnail. Tall videos get a blurred backdrop instead of a hard crop. */
 function toThumb(src) {
@@ -632,7 +712,7 @@ function renderStrip() {
     const on = it.id === S.sel;
     el.classList.toggle('on', on);
     const thumbBtn = el.querySelector('.thumb');
-    thumbBtn.setAttribute('aria-label', `Play ${it.title || 'untitled'}, ${fmtDay(it.date)}`);
+    thumbBtn.setAttribute('aria-label', `${it.video && it.video.type === 'pictures' ? 'Show' : 'Play'} ${it.title || 'untitled'}, ${fmtDay(it.date)}`);
     if (on) thumbBtn.setAttribute('aria-current', 'true'); else thumbBtn.removeAttribute('aria-current');
     const img = el.querySelector('img');
     if (it.thumb) { if (img.getAttribute('src') !== it.thumb) { img.hidden = true; img.src = it.thumb; } }
@@ -640,9 +720,10 @@ function renderStrip() {
     const badge = el.querySelector('.badge');
     let b = '', playing = false;
     if (S.uploads.has(it.id)) b = `Uploading ${S.uploads.get(it.id)}%`;
-    else if (!it.video) b = 'No video yet';
+    else if (!it.video) b = 'No video or pictures';
     else if (it.video.type === 'device' && !S.here.has(it.id)) b = 'Not on this device';
     else if (on) { b = 'Now showing'; playing = true; }
+    else if (it.video.type === 'pictures') b = picsLabel(nPics(it.video));
     badge.textContent = b; badge.hidden = !b; badge.classList.toggle('playing', playing);
     el.querySelector('.datebtn span').textContent = fmtDay(it.date);
     el.querySelector('.datebtn').setAttribute('aria-label', `Date: ${fmtDay(it.date)}. Change date`);
@@ -731,14 +812,15 @@ function renderScreen(play) {
   if (!it) {
     if (key === 'empty') {
       screen.classList.add('empty');
-      screen.innerHTML = `<div class="screen-msg"><h2>Add your first accomplishment</h2><p>Pick a video from your device or paste a YouTube link. It plays here, and lands on the timeline below.</p><button class="btn pri" type="button" data-act="add">${I.plus}Add accomplishment</button></div>`;
+      screen.innerHTML = `<div class="screen-msg"><h2>Add your first accomplishment</h2><p>Add a video, a link, or some pictures. It shows here, and lands on the timeline below.</p><button class="btn pri" type="button" data-act="add">${I.plus}Add accomplishment</button></div>`;
     } else screen.innerHTML = '';
     return;
   }
   if (!it.video) {
-    screen.innerHTML = `${it.thumb ? `<img class="poster" alt="" src="${esc(it.thumb)}">` : ''}<div class="screen-msg"><h2>No video yet</h2><p>Attach the video for this accomplishment and it'll play here.</p><button class="btn pri" type="button" data-act="edit">${I.video}Add video</button></div>`;
+    screen.innerHTML = `${it.thumb ? `<img class="poster" alt="" src="${esc(it.thumb)}">` : ''}<div class="screen-msg"><h2>No video or pictures yet</h2><p>Add a video or some pictures for this accomplishment and they'll show here.</p><button class="btn pri" type="button" data-act="edit">${I.video}Add video or pictures</button></div>`;
     return;
   }
+  if (it.video.type === 'pictures') return showGallery(it);
   if (play) startPlayback(it); else showPoster(it);
 }
 function showPoster(it) {
@@ -753,7 +835,29 @@ function refreshPoster(it) {
 function screenMessage(title, text, actions = '') {
   screen.innerHTML = `<div class="screen-msg"><h2>${esc(title)}</h2><p>${text}</p>${actions}</div>`;
 }
+async function showGallery(it) {
+  const token = playToken, pids = it.video.pics || [];
+  screen.innerHTML = `<div class="gallery">${it.thumb ? `<img class="gpic" alt="" src="${esc(it.thumb)}">` : ''}</div>`;
+  const urls = (await Promise.all(pids.map(pid => Pics.get(it.id, pid).catch(() => null)))).filter(Boolean);
+  if (token !== playToken) return;
+  if (!urls.length) return screenMessage("These pictures couldn't load", S.mode === 'cloud' ? 'Check your connection and try again.' : "They aren't saved in this browser.",
+    `<button class="btn" type="button" data-act="edit">${I.image}Change pictures</button>`);
+  const n = urls.length; let idx = 0;
+  screen.innerHTML = `<div class="gallery"><img class="gpic" alt=""><span class="gcount"></span>${n > 1
+    ? `<button class="gnav prev" type="button" aria-label="Previous picture">${I.left}</button><button class="gnav next" type="button" aria-label="Next picture">${I.right}</button>` : ''}</div>`;
+  const g = screen.querySelector('.gallery'), img = g.querySelector('.gpic'), cnt = g.querySelector('.gcount');
+  const show = i => { idx = (i + n) % n; img.src = urls[idx]; img.alt = `${it.title}, picture ${idx + 1} of ${n}`; cnt.textContent = `${idx + 1} / ${n}`; cnt.hidden = n < 2; };
+  show(0);
+  if (n < 2) return;
+  g.querySelector('.prev').addEventListener('click', () => show(idx - 1));
+  g.querySelector('.next').addEventListener('click', () => show(idx + 1));
+  img.addEventListener('click', () => show(idx + 1));
+  let x0 = null; // swipe left or right on a touch screen
+  g.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
+  g.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) show(idx + (dx < 0 ? 1 : -1)); });
+}
 async function startPlayback(it) {
+  if (it.video && it.video.type === 'pictures') return;
   if (screen.dataset.playing === it.id) { const v = screen.querySelector('video'); if (v && v.paused) v.play().catch(() => {}); return; }
   teardown(); const token = playToken; screen.dataset.playing = it.id;
   const v = it.video;
@@ -914,7 +1018,7 @@ $('#moreBtn').addEventListener('click', e => {
   if (menuAnchor === e.currentTarget) return closeMenu();
   const it = selItem(); if (!it) return;
   const v = it.video, vid = screen.dataset.playing === it.id ? screen.querySelector('video') : null;
-  const items = [{label: v ? 'Change video' : 'Add video', icon: 'video', run: () => openEdit(it)},
+  const items = [{label: !v ? 'Add video or pictures' : v.type === 'pictures' ? 'Change pictures' : 'Change video', icon: v && v.type === 'pictures' ? 'image' : 'video', run: () => openEdit(it)},
                  {label: 'Choose thumbnail image', icon: 'image', run: () => pickImage(it.id)}];
   if (vid && vid.readyState >= 2) items.push({label: 'Use this frame as thumbnail', icon: 'frame', run: () => useFrame(it.id, vid)});
   if (v && v.type === 'device' && !S.here.has(it.id))
@@ -965,7 +1069,7 @@ async function retryUpload(id) {
 }
 async function removeItem(id) {
   const it = byId(id); if (!it) return;
-  const k = await ask('Delete this accomplishment?', `"${esc(it.title)}" and its video will be removed from your timeline. This can't be undone.`,
+  const k = await ask('Delete this accomplishment?', `"${esc(it.title)}" and its ${it.video && it.video.type === 'pictures' ? 'pictures' : 'video'} will be removed from your timeline. This can't be undone.`,
     [['cancel', 'Cancel'], ['del', 'Delete', 'pri']]);
   if (k !== 'del') return;
   const i = S.items.indexOf(it), next = S.items[i + 1] || S.items[i - 1];
@@ -973,6 +1077,7 @@ async function removeItem(id) {
   await store.remove(id).catch(e => toast(`Couldn't delete it (${e.code || e.message}).`));
   delBlob(id);
   if (it.video && it.video.type === 'cloud') deleteCloudFile(it.video.path);
+  if (it.video && it.video.type === 'pictures') (it.video.pics || []).forEach(pid => Pics.remove(id, pid));
   toast('Accomplishment deleted');
 }
 
@@ -1016,21 +1121,54 @@ const D = {mode: 'add', id: null, src: 'file', file: null, fileThumb: '', link: 
 function setSrc(src) {
   D.src = src;
   dlg.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.src === src));
-  $('#pFile').hidden = src !== 'file'; $('#pLink').hidden = src !== 'link';
+  $('#pFile').hidden = src !== 'file'; $('#pLink').hidden = src !== 'link'; $('#pPics').hidden = src !== 'pics';
+  $('#picHint').textContent = `Up to ${MAX_PICS}. They're resized and ${S.mode === 'cloud' ? 'saved with your account, so they show on all your devices' : 'saved in this browser'}. The first one is the thumbnail.`;
   $('#eVideo').hidden = true;
 }
-dlg.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { setSrc(b.dataset.src); if (b.dataset.src === 'link') $('#fLink').focus(); }));
+dlg.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { setSrc(b.dataset.src); if (b.dataset.src === 'link') $('#fLink').focus(); if (b.dataset.src === 'pics') renderPicList(); }));
+
+function renderPicList() {
+  const list = $('#picList');
+  list.innerHTML = D.pics.map((p, i) => `<div class="pic">${p.url ? `<img alt="Picture ${i + 1}" src="${esc(p.url)}">` : ''}${p.busy || !p.url ? '<span class="wait">' + (p.busy ? 'Resizing...' : 'Loading...') + '</span>' : ''}${i === 0 ? '<span class="pic-first">Thumbnail</span>' : ''}<button class="pic-x" type="button" data-pi="${i}" aria-label="Remove picture ${i + 1}">${I.x}</button></div>`).join('')
+    + (D.pics.length < MAX_PICS ? `<label class="pic-add" for="fPics">${I.plus}<span>${D.pics.length ? 'Add more' : 'Add pictures'}</span></label>` : '');
+  list.querySelectorAll('.pic-x').forEach(b => b.addEventListener('click', () => { D.pics.splice(+b.dataset.pi, 1); D.picsTouched = true; renderPicList(); }));
+}
+async function addPics(files) {
+  const imgs = [...files].filter(isImageFile);
+  if (!imgs.length) { $('#eVideo').textContent = "Those files aren't pictures. Choose JPG or PNG files."; $('#eVideo').hidden = false; return; }
+  setSrc('pics'); D.picsTouched = true;
+  const room = MAX_PICS - D.pics.length;
+  if (room <= 0) { $('#eVideo').textContent = `You can add up to ${MAX_PICS} pictures.`; $('#eVideo').hidden = false; return; }
+  const take = imgs.slice(0, room).map(f => ({f, p: {pid: newId().slice(0, 12), url: '', isNew: true, busy: true}}));
+  take.forEach(t => D.pics.push(t.p)); renderPicList();
+  let failed = 0;
+  for (const {f, p} of take) {
+    p.url = await compressPicture(f); p.busy = false;
+    if (!p.url) { failed++; const i = D.pics.indexOf(p); if (i >= 0) D.pics.splice(i, 1); }
+    renderPicList();
+  }
+  const notes = [];
+  if (imgs.length > room) notes.push(`Only ${room} were added: the limit is ${MAX_PICS} pictures.`);
+  if (failed) notes.push(`${failed} picture${failed === 1 ? '' : 's'} couldn't be read by this browser. JPG and PNG work everywhere.`);
+  $('#eVideo').textContent = notes.join(' '); $('#eVideo').hidden = !notes.length;
+}
+$('#fPics').addEventListener('change', e => { addPics(e.target.files); e.target.value = ''; });
+const pPics = $('#pPics');
+['dragenter', 'dragover'].forEach(t => pPics.addEventListener(t, e => { e.preventDefault(); e.stopPropagation(); $('#picList').classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => pPics.addEventListener(t, () => $('#picList').classList.remove('over')));
+pPics.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); hideDropHint(); addPics(e.dataTransfer.files); });
 
 function resetDialog() {
   D.file = null; D.fileThumb = ''; D.link = null; D.linkThumb = ''; D.linkTok++;
   $('#fFile').value = ''; $('#fLink').value = '';
   $('#fName').textContent = 'Choose a video'; $('#fHint').textContent = 'or drop it here. MP4 plays on every device.';
   $('#fPv').innerHTML = I.video; $('#lInfo').hidden = true;
+  D.pics = []; D.picsTouched = false; $('#picList').innerHTML = '';
   $('#eTitle').hidden = true; $('#eVideo').hidden = true;
   $('#dSave').removeAttribute('aria-busy');
   setSrc('file');
 }
-function openAdd(file) {
+function openAdd(files) {
   closeMenu(); resetDialog();
   D.mode = 'add'; D.id = null;
   $('#dlgTitle').textContent = 'Add accomplishment'; $('#dSave').textContent = 'Add accomplishment';
@@ -1038,7 +1176,9 @@ function openAdd(file) {
   $('#dHint').textContent = "Today's date is filled in. Change it if this happened earlier.";
   $('#vCur').hidden = true;
   dlg.showModal();
-  if (file) setFile(file);
+  const list = files ? [...(files instanceof File ? [files] : files)] : [];
+  if (list.length && list.every(isImageFile)) addPics(list);
+  else if (list.length) setFile(list.find(isVideoFile) || list[0]);
   $('#fTitle').focus();
 }
 function openEdit(it) {
@@ -1047,8 +1187,13 @@ function openEdit(it) {
   $('#dlgTitle').textContent = 'Edit accomplishment'; $('#dSave').textContent = 'Save changes';
   $('#fTitle').value = it.title || ''; $('#fAud').value = audKey(it.audience); $('#fDesc').value = it.description || ''; $('#fDate').value = it.date || isoDay();
   $('#dHint').textContent = it.addedAt ? `Added ${fmtDay(isoDay(new Date(it.addedAt)))}.` : '';
-  $('#vCur').hidden = !it.video;
-  if (it.video) {
+  $('#vCur').hidden = !it.video || it.video.type === 'pictures';
+  if (it.video && it.video.type === 'pictures') {
+    setSrc('pics');
+    D.pics = (it.video.pics || []).map(pid => ({pid, url: '', isNew: false}));
+    renderPicList();
+    D.pics.forEach(p => Pics.get(it.id, p.pid).then(u => { if (u) { p.url = u; if (dlg.open && D.id === it.id) renderPicList(); } }).catch(() => {}));
+  } else if (it.video) {
     $('#cName').textContent = srcName(it.video);
     $('#cPv').innerHTML = it.thumb ? `<img alt="" src="${esc(it.thumb)}">` : I.video;
     if (['youtube', 'vimeo', 'drive', 'link'].includes(it.video.type)) setSrc('link');
@@ -1077,7 +1222,7 @@ $('#fFile').addEventListener('change', e => setFile(e.target.files[0]));
 const drop = $('#drop');
 ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); e.stopPropagation(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, () => drop.classList.remove('over')));
-drop.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); hideDropHint(); setFile(e.dataTransfer.files[0]); });
+drop.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); hideDropHint(); const fs = [...e.dataTransfer.files]; if (fs.length && fs.every(isImageFile)) addPics(fs); else setFile(fs[0]); });
 
 let linkTimer;
 $('#fLink').addEventListener('input', () => { clearTimeout(linkTimer); linkTimer = setTimeout(checkLink, 300); $('#eVideo').hidden = true; });
@@ -1105,6 +1250,7 @@ $('#dlgForm').addEventListener('submit', async e => {
     $('#eVideo').textContent = "That doesn't look like a link. Paste the full address, starting with https://"; $('#eVideo').hidden = false; return;
   }
   const btn = $('#dSave'); btn.setAttribute('aria-busy', 'true');
+  while (D.pics.some(p => p.busy)) await new Promise(r => setTimeout(r, 100)); // pictures still resizing
   const old = D.mode === 'edit' ? byId(D.id) : null;
   const it = old ? {...old} : {id: newId(), addedAt: Date.now(), video: null, thumb: ''};
   it.title = title; it.date = date; it.audience = $('#fAud').value; it.description = $('#fDesc').value.trim(); it.updatedAt = Date.now();
@@ -1123,6 +1269,18 @@ $('#dlgForm').addEventListener('submit', async e => {
       it.thumb = D.link && D.link.url === parsed.url && D.linkThumb ? D.linkThumb : await linkThumb(it.video);
     }
   }
+  const oldPids = old && old.video && old.video.type === 'pictures' ? old.video.pics || [] : [];
+  if (D.src === 'pics' && D.pics.length) {
+    const keep = D.pics.filter(p => p.url || !p.isNew);
+    for (const p of keep) if (p.isNew) await Pics.put(it.id, p.pid, p.url);
+    const pids = keep.map(p => p.pid);
+    it.video = {type: 'pictures', pics: pids};
+    if (pids[0] !== oldPids[0] || !it.thumb) it.thumb = keep[0].url ? await thumbFromUrl(keep[0].url) : '';
+  } else if (D.src === 'pics' && D.picsTouched && oldPids.length) {
+    it.video = null; it.thumb = '';
+  }
+  const nowPids = it.video && it.video.type === 'pictures' ? it.video.pics : [];
+  oldPids.filter(pid => !nowPids.includes(pid)).forEach(pid => Pics.remove(it.id, pid));
   const replaced = old && old.video && sig(old.video) !== sig(it.video);
   if (replaced && old.video.type === 'cloud') deleteCloudFile(old.video.path);
   if (replaced && old.video.type === 'device' && !file) delBlob(it.id);
@@ -1143,27 +1301,33 @@ addEventListener('dragleave', () => { if (--dragDepth <= 0) hideDropHint(); });
 addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
 addEventListener('drop', e => {
   if (!hasFiles(e)) return; e.preventDefault(); hideDropHint();
-  if (!dlg.open && S.mode) openAdd(e.dataTransfer.files[0]);
+  if (!dlg.open && S.mode) openAdd(e.dataTransfer.files);
 });
 addEventListener('beforeunload', e => { if (S.uploads.size) { e.preventDefault(); e.returnValue = ''; } });
 $('#addBtn').addEventListener('click', () => openAdd());
 
 /* ---------- backups ---------- */
-function downloadBackup() {
-  const data = {app: 'accomplishments', version: 1, exportedAt: new Date().toISOString(), items: S.items};
+async function downloadBackup() {
+  const pictures = {};
+  for (const it of S.items) if (it.video && it.video.type === 'pictures')
+    pictures[it.id] = await Promise.all((it.video.pics || []).map(pid => Pics.get(it.id, pid).catch(() => null)));
+  const data = {app: 'accomplishments', version: 2, exportedAt: new Date().toISOString(), items: S.items, pictures};
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'}));
   a.download = `accomplishments-backup-${isoDay()}.json`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  toast('Backup downloaded: titles, dates and thumbnails. The video files stay where they are.', 6000);
+  toast('Backup downloaded: titles, dates, descriptions, thumbnails and pictures. Video files aren\'t included.', 6000);
 }
 $('#backupPick').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  let items;
-  try { const d = JSON.parse(await f.text()); items = Array.isArray(d) ? d : d.items; if (!Array.isArray(items)) throw 0; }
+  let items, pictures = {};
+  try { const d = JSON.parse(await f.text()); items = Array.isArray(d) ? d : d.items; pictures = (d && d.pictures) || {}; if (!Array.isArray(items)) throw 0; }
   catch { return toast("That file isn't an Accomplishments backup."); }
   const ok = items.filter(x => x && typeof x.id === 'string' && typeof x.title === 'string' && isDay(x.date));
-  for (const it of ok) await save(it);
+  for (const it of ok) {
+    if (it.video && it.video.type === 'pictures') (it.video.pics || []).forEach((pid, i) => { const u = (pictures[it.id] || [])[i]; if (u) Pics.put(it.id, pid, u); });
+    await save(it);
+  }
   toast(`Restored ${ok.length} accomplishment${ok.length === 1 ? '' : 's'}`);
 });
 
@@ -1234,6 +1398,10 @@ async function offerMove() {
   for (const it of local) {
     await save(it);
     if (it.video && it.video.type === 'device') { const b = await IDB.get('blobs', it.id).catch(() => null); if (b) uploadToCloud(it.id, b); }
+    if (it.video && it.video.type === 'pictures') for (const pid of it.video.pics || []) {
+      const u = await IDB.get('pics', picKey(it.id, pid)).catch(() => null);
+      if (u) { await Pics.put(it.id, pid, u); IDB.del('pics', picKey(it.id, pid)).catch(() => {}); }
+    }
   }
   await IDB.clear('items');
   toast(`Moved ${n} accomplishment${n === 1 ? '' : 's'} into your account`);

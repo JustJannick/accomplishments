@@ -2,7 +2,7 @@
 
 Your accomplishments on a timeline, each with its video. The selected one plays on a big screen at the top, and the timeline underneath is a film strip of thumbnails you can scroll through. Click any thumbnail to play it. Titles and dates are editable right on the timeline (or on the big title), and every new accomplishment is dated the day you add it until you change it. Each one can also have an audience size (a dropdown: < 5, > 5, > 10, > 20, > 50, > 100, > 200, > 500) and a description, shown together beside the video on wider screens and under the title on phones; click either to change it.
 
-It uses the same Firebase project and sign-in as justTrain, so the same account works for both. Titles, dates and thumbnails sync to all your devices. Video files stay on each device you add them to, so they never leave your devices and nothing costs money.
+It uses the same Firebase project and sign-in as justTrain, so the same account works for both. Titles, dates, descriptions, thumbnails and pictures sync to all your devices. Video files stay on each device you add them to, so they never leave your devices. Nothing costs money.
 
 ## Files
 
@@ -37,9 +37,11 @@ Add the app to your home screen. It then opens full screen like an app, and its 
 
 ## Where things are saved
 
-**Signed in:** each accomplishment (title, date, thumbnail, and which video it has) is a document in Cloud Firestore at `users/{uid}/milestones/{id}`. justTrain's existing security rules already cover it (a signed-in user can only read and write their own `users/{uid}/` folder), so nothing needs changing there. This stays within Firebase's free Spark plan.
+**Signed in:** each accomplishment (title, date, description, thumbnail, and which video or pictures it has) is a document in Cloud Firestore at `users/{uid}/milestones/{id}`. Each of its pictures is a separate document under it, at `users/{uid}/milestones/{id}/pictures/{pictureId}`. justTrain's existing security rules already cover it (a signed-in user can only read and write their own `users/{uid}/` folder), so nothing needs changing there. This stays within Firebase's free Spark plan.
 
 **Video files:** stored in the browser on each device you add them to (IndexedDB), never uploaded anywhere.
+
+**Pictures:** resized to a JPEG of at most about 650 KB (1600 pixels on the long side) and saved with your account, so they show on every device. Firestore's free plan includes 1 GiB of stored data, which holds well over a thousand pictures. Without an account, they're kept in the browser.
 
 **Without an account:** everything stays in this browser. After signing in later, the app offers to move those entries into the account.
 
@@ -53,15 +55,17 @@ date       "2025-10-12"            the date shown on the timeline (defaults to t
 addedAt    1764374400000           when it was added (shown as "Added ..." if the date was changed)
 thumb      data:image/jpeg... or an image URL
 video      { type: "device", name, size }       a video file kept on each device it's attached on
+           { type: "pictures", pics: [ids] }    up to 12 pictures, shown as a slideshow; the first is the thumbnail
            { type: "youtube", id }              YouTube
            { type: "vimeo", id, hash? }         Vimeo
            { type: "drive", id }                Google Drive
            { type: "link", url }                any direct video link
 ```
 
-## Videos
+## Videos and pictures
 
 - **Upload a file** (for videos only you should see). The file is saved in the browser on that device and plays there. Other devices show the card with its title, date and thumbnail, marked **Not on this device**. To watch it on another device too, tap the card there and choose **Attach video file** (also in the **...** menu), then pick the same video. Each device keeps its own copy.
+- **Add pictures** when there's no video: up to 12 per accomplishment. They show as a slideshow in the big player (arrows, or swipe on a phone), and the first one is the thumbnail on the timeline. Pictures sync to all your devices on their own.
 - **Paste a link** (YouTube, Vimeo, Google Drive, or a direct .mp4 link). Links play on every device, but a linked video is only as private as its settings on that site: anyone who has an unlisted YouTube link can watch it.
 
 Browser storage isn't a backup. Clearing browsing data or removing the browser deletes the videos stored on that device, so keep your originals (Photos, Files, or a computer). Safari also deletes a site's stored data after seven days of Safari use without opening the site; apps added to the home screen are exempt, which is why installing it on your iPhone matters.
@@ -69,12 +73,12 @@ Browser storage isn't a backup. Clearing browsing data or removing the browser d
 ## Privacy
 
 - Video files never leave your devices.
-- Titles, dates and thumbnails are in Firestore under your user, which only your account can read.
+- Titles, dates, descriptions, thumbnails and pictures are in Firestore under your user, which only your account can read.
 - The web page itself is public, but without signing in it shows nothing of yours.
 
 ## Backups
 
-The account menu has **Download backup** and **Restore from backup** (a .json file with titles, dates, thumbnails and video links). Video files aren't inside the backup; keep the originals.
+The account menu has **Download backup** and **Restore from backup** (a .json file with titles, dates, descriptions, thumbnails, pictures and video links). Video files aren't inside the backup; keep the originals.
 
 ## Try it on your computer
 
