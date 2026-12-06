@@ -268,7 +268,7 @@ body.booting main,body.booting .top-actions{visibility:hidden}
 <section class="gate" id="gate" hidden aria-labelledby="gateTitle">
   <div class="gate-card">
     <h1 class="brand" id="gateTitle"><img src="icon.svg" alt="">Accomplishments</h1>
-    <p>Sign in to see your accomplishments on every device. It's the same account you use for justTrain.</p>
+    <p>Sign in with the account you use for justTrain. New accounts need the owner's approval before they can use the app.</p>
     <button class="btn pri" id="gGoogle" type="button">Sign in with Google</button>
     <div class="or">or use email</div>
     <form id="gForm" novalidate>
@@ -280,10 +280,7 @@ body.booting main,body.booting .top-actions{visibility:hidden}
       <button class="linkbtn" type="button" data-k="reset" style="align-self:flex-start">Reset password</button>
       <p class="err" id="gErr" role="alert" hidden></p>
     </form>
-    <div class="local">
-      <button class="linkbtn" id="gLocal" type="button">Use without an account</button>
-      <p class="hint" style="margin-top:6px">Everything stays in this browser on this device.</p>
-    </div>
+    <p class="err" id="gFail" role="alert" hidden></p>
   </div>
 </section>
 
@@ -358,6 +355,7 @@ body.booting main,body.booting .top-actions{visibility:hidden}
 
 <script src="config.js"></script>
 <script src="fb.js"></script>
+<script src="access.js"></script>
 <script>
 (() => {
 'use strict';
@@ -1040,10 +1038,14 @@ $('#acctBtn').addEventListener('click', e => {
   } else {
     items.push({note: canCloud ? 'Saved in this browser only. Sign in to sync across devices.'
       : 'Saved in this browser only. Open the hosted version to sign in and sync.'});
-    if (canCloud) items.push({label: 'Sign in to sync', icon: 'login', run: () => showGate(true)});
+    if (canCloud) items.push({label: 'Sign in to sync', icon: 'login', run: () => showGate()});
   }
   items.push('-', {label: 'Download backup', icon: 'download', run: downloadBackup},
                   {label: 'Restore from backup', icon: 'restore', run: () => $('#backupPick').click()});
+  if (S.mode === 'cloud' && window.AccessGate && AccessGate.isOwner()) {
+    const n = AccessGate.waiting();
+    items.push('-', {label: n ? `Manage access (${n} waiting)` : 'Manage access', icon: 'user', run: () => AccessGate.openPanel()});
+  }
   if (S.mode === 'cloud') items.push('-', {label: 'Sign out', icon: 'logout', run: signOut});
   openMenu(e.currentTarget, items);
 });
@@ -1332,9 +1334,10 @@ $('#backupPick').addEventListener('change', async e => {
 });
 
 /* ---------- sign-in and startup ---------- */
-function showGate(fromLocal) {
+function showGate(failure) {
   $('#gate').hidden = false; $('#gErr').hidden = true;
-  $('#gLocal').textContent = fromLocal ? 'Keep using without an account' : 'Use without an account';
+  $('#gFail').textContent = failure || ''; $('#gFail').hidden = !failure;
+  $('#gGoogle').hidden = $('#gForm').hidden = !!failure; document.querySelector('#gate .or').hidden = !!failure;
   document.body.classList.remove('booting');
 }
 const authMsg = c => ({
@@ -1368,7 +1371,6 @@ $('#gForm').addEventListener('click', async e => {
   } catch (err) { gateErr(authMsg(err.code)); }
 });
 $('#gForm').addEventListener('submit', e => e.preventDefault());
-$('#gLocal').addEventListener('click', () => { localStorage.setItem('acc.mode', 'local'); $('#gate').hidden = true; if (S.mode !== 'local') startLocal(); });
 
 function startLocal() {
   if (store) store.stop();
@@ -1378,7 +1380,6 @@ function startLocal() {
 function startCloud(user) {
   if (store) store.stop();
   S.mode = 'cloud'; S.user = user; S.uid = user.uid; S.items = []; S.ready = false; store = CloudStore;
-  localStorage.removeItem('acc.mode');
   $('#gate').hidden = true; screenKey = ''; scrolledOnce = false; CloudStore.start();
   offerMove();
 }
@@ -1421,18 +1422,29 @@ function startVideoWorker() {
 async function boot() {
   await IDB.open();
   S.here = new Set(await IDB.keys('blobs').catch(() => []));
-  if (!canCloud) return startLocal();
+  // Without signing in, the app only runs from a file on your own computer (for testing). Online it always needs an approved account.
+  const failed = "Couldn't load the sign-in service. Check your connection and reload the page.";
+  if (!canCloud || !window.AccessGate) return /^https?:$/.test(location.protocol) ? showGate(failed) : startLocal();
   if (cloudVideos) startVideoWorker();
   try {
     const app = FB.initializeApp(CFG);
     auth = FB.getAuth(app);
     fs = FB.initializeFirestore(app, {ignoreUndefinedProperties: true});
-  } catch (e) { console.warn('Firebase unavailable', e); return startLocal(); }
+  } catch (e) { console.warn('Firebase unavailable', e); return showGate(failed); }
+  AccessGate.init({FB, fs, app: 'Accomplishments', signOut: () => FB.signOut(auth),
+    accent: '#F0A43C', accentInk: '#2B1B04', font: "'Schibsted Grotesk',system-ui,sans-serif", scheme: 'dark'});
+  let gating = null;
   FB.onAuthStateChanged(auth, user => {
-    if (user) { if (S.uid !== user.uid) startCloud(user); return; }
+    if (user) {
+      if (S.uid === user.uid || gating === user.uid) return;
+      gating = user.uid; $('#gate').hidden = true;
+      // Nothing of the app loads until this account is approved (or is the owner's)
+      AccessGate.check(user).then(() => { if (gating !== user.uid) return; gating = null; startCloud(user); });
+      return;
+    }
+    gating = null; AccessGate.reset();
     if (S.mode === 'cloud') { CloudStore.stop(); S.mode = null; S.items = []; S.user = null; S.uid = null; store = null; frames.forEach(f => f.remove()); frames.clear(); screenKey = ''; }
-    if (localStorage.getItem('acc.mode') === 'local') { if (S.mode !== 'local') startLocal(); }
-    else showGate(false);
+    showGate();
   });
 }
 boot();

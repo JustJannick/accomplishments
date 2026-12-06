@@ -13,6 +13,8 @@ It uses the same Firebase project and sign-in as justTrain, so the same account 
 | `fb.js` | Firebase JS SDK bundle (app, auth, firestore), copied from justTrain, exposed as `window.FB` (Apache-2.0) |
 | `manifest.webmanifest`, `icons/` | Lets you add the app to a phone's home screen, where it opens as its own app |
 | `fonts/` | Schibsted Grotesk and Martian Mono, stored with the app (SIL Open Font License) |
+| `access.js` | The approval check, shared with justTrain: new accounts wait for the owner's approval, and the owner approves them from **Manage access** |
+| `firestore.rules` | The Firestore security rules for both apps (paste them in the Firebase console) |
 | `icon.svg` | Browser tab icon |
 | `sw.js`, `cors.json` | Only used if you turn on video syncing (see the end of this file) |
 | `.nojekyll` | Tells GitHub Pages to serve files as they are |
@@ -43,7 +45,7 @@ Add the app to your home screen. It then opens full screen like an app, and its 
 
 **Pictures:** resized to a JPEG of at most about 650 KB (1600 pixels on the long side) and saved with your account, so they show on every device. Firestore's free plan includes 1 GiB of stored data, which holds well over a thousand pictures. Without an account, they're kept in the browser.
 
-**Without an account:** everything stays in this browser. After signing in later, the app offers to move those entries into the account.
+Using the app always needs a signed-in, approved account (see "Who can use it"). Opening `index.html` straight from your computer's disk is the one exception, for testing: then everything stays in that browser.
 
 Each document looks like this:
 
@@ -70,6 +72,14 @@ video      { type: "device", name, size }       a video file kept on each device
 
 Browser storage isn't a backup. Clearing browsing data or removing the browser deletes the videos stored on that device, so keep your originals (Photos, Files, or a computer). Safari also deletes a site's stored data after seven days of Safari use without opening the site; apps added to the home screen are exempt, which is why installing it on your iPhone matters.
 
+## Who can use it
+
+Only you, and people you approve. Anyone can open the web address, but the app shows nothing until they sign in, and a new account sees "Waiting for approval" until you approve it. You do that from the person menu, **Manage access** (justTrain has the same button on its Setup page). One approval covers both apps, and you can remove someone's access at any time.
+
+The lock itself is in the Firestore security rules (`firestore.rules`), so it holds even for someone who changes the page's code: an account that isn't approved can't read or write anything. Approval requests are stored in `appAccess/{uid}`. Paste your own User UID (Firebase console, Authentication, Users) into the rules where it says `PASTE_YOUR_USER_ID`.
+
+GitHub Pages can't put a login in front of the page itself on a free account, so the page's code stays public. It contains no data.
+
 ## Privacy
 
 - Video files never leave your devices.
@@ -82,7 +92,7 @@ The account menu has **Download backup** and **Restore from backup** (a .json fi
 
 ## Try it on your computer
 
-Run `python3 -m http.server 8000` in this folder and open http://localhost:8000. Opening `index.html` directly from disk also works, but only without an account, and YouTube videos won't play from a file on disk.
+Run `python3 -m http.server 8000` in this folder and open http://localhost:8000 (sign-in works there, because Firebase allows localhost). Opening `index.html` directly from disk runs it without an account, for testing only; YouTube videos won't play from a file on disk.
 
 ## Sync video files (optional, not set up)
 
